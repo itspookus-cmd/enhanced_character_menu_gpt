@@ -2,7 +2,7 @@
 
 namespace ECM::Settings
 {
-	inline constexpr std::size_t BOX_COUNT = 10;
+	inline constexpr std::size_t BOX_COUNT = 12;
 
 	// how much of the screen's height the body may fill, as FLICK's framing halfHeight. below the top the whole body still fits
 	inline constexpr float ZOOM_MIN  = 0.30f;
@@ -26,11 +26,11 @@ namespace ECM::Settings
 		bool  wheelZoom    = true;   // the mouse wheel zooms while the character screen shows
 
 		// boxes
-		float boxSize      = 64.0f;
-		float boxGap       = 20.0f;
-		float leftColumnX  = -295.0f;
-		float rightColumnX = 295.0f;
-		float columnY      = 20.0f;  // positive is down, as on the stage
+		float boxSize      = 74.0f;
+		float boxGap       = 9.0f;
+		float leftColumnX  = -380.0f;
+		float rightColumnX = 380.0f;
+		float columnY      = 9.0f;  // positive is down, as on the stage. between the page's header and footer
 		float boxOpacity   = 0.55f;
 		bool  showLabels   = true;
 		bool  showCounts   = true;   // the small squares beside each box, one per other item for that slot
@@ -38,7 +38,10 @@ namespace ECM::Settings
 		// hover grid
 		int   gridColumns   = 4;
 		int   gridRows      = 4;      // rows shown before it scrolls
-		float gridCellScale = 0.9f;   // a grid cell's size against a box's
+		float gridCellScale = 0.72f;   // a grid cell's size against a box's
+
+		// item pictures, from the icon pack
+		bool showIcons = true;
 
 		int version = 0;
 	};
@@ -50,9 +53,6 @@ namespace ECM::Settings
 
 	// switches between the character screen and the item list. G by default
 	inline FUCK::ManagedHotkey toggleKey;
-
-	// not saved: the layout edit mode, where boxes can be dragged
-	inline std::atomic_bool editLayout{ false };
 
 	void Load();
 	void Save();

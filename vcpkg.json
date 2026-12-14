@@ -7,6 +7,7 @@
     "imgui",
     "rapidcsv",
     "simpleini",
+    "stb",
     {
       "name": "spdlog",
       "features": [ "wchar" ]

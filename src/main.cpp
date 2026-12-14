@@ -1,6 +1,6 @@
-#include "BoxWindows.h"
 #include "CharacterScreen.h"
-#include "Grid.h"
+#include "Equipment.h"
+#include "Page.h"
 #include "Settings.h"
 #include "SettingsUI.h"
 
@@ -28,13 +28,17 @@ namespace
 
 	void OnDataLoaded()
 	{
-		// FLICK first: settings, windows and the hotkey all go through it
+		// FLICK first: the settings, the hotkey and the camera go through it
 		if (!ECM::SettingsUI::Register()) {
 			return;
 		}
 		ECM::Settings::Load();
-		ECM::BoxWindows::Register();
-		ECM::Grid::Register();
+		// the boxes, grid and card are a Magelight page
+		ECM::Page::Register();
+		if (!ECM::Page::Available()) {
+			logger::error("No page, so no character screen: the inventory stays as it is");
+			return;
+		}
 		ECM::CharacterScreen::GetSingleton()->Install();
 
 		if (!GetModuleHandleW(L"ShowPlayerInInventory.dll")) {
@@ -67,6 +71,7 @@ SKSE_PLUGIN_LOAD(const SKSE::LoadInterface* a_skse)
 {
 	InitializeLog();
 	SKSE::Init(a_skse, false);
+	ECM::Equipment::RegisterSerialization();
 
 	SKSE::GetMessagingInterface()->RegisterListener([](SKSE::MessagingInterface::Message* a_msg) {
 		if (a_msg->type == SKSE::MessagingInterface::kDataLoaded) {

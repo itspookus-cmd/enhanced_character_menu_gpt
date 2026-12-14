@@ -45,6 +45,7 @@ add_subdirectory(extern/CommonLibSSE CommonLibSSE)
 
 find_package(imgui CONFIG REQUIRED)
 find_path(SIMPLEINI_INCLUDE_DIRS "SimpleIni.h")
+find_path(STB_INCLUDE_DIRS "stb_image_write.h")
 
 # ---- Sources ----
 
@@ -77,6 +78,7 @@ target_include_directories(
 		${CMAKE_CURRENT_BINARY_DIR}/include
 		${CMAKE_CURRENT_SOURCE_DIR}/src
 		${SIMPLEINI_INCLUDE_DIRS}
+		${STB_INCLUDE_DIRS}
 )
 
 target_link_libraries(

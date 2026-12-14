@@ -2,6 +2,8 @@
 
 #include "CameraOverride.h"
 #include "Equipment.h"
+#include "IconPack.h"
+#include "Page.h"
 #include "Settings.h"
 
 namespace ECM
@@ -15,7 +17,7 @@ namespace ECM
 			static void thunk(RE::InventoryMenu* a_this, float a_interval, std::uint32_t a_currentTime)
 			{
 				func(a_this, a_interval, a_currentTime);
-				CharacterScreen::GetSingleton()->Tick(a_this, a_interval);
+				CharacterScreen::GetSingleton()->Update(a_this, a_interval);
 			}
 
 			static inline REL::Relocation<decltype(thunk)> func;
@@ -30,6 +32,9 @@ namespace ECM
 
 		// SkyUI's lists, then the game's own, then the engine's item list clip as a last resort
 		constexpr std::array<const char*, 2> LIST_PATHS{ "_root.Menu_mc.inventoryLists", "_root.Menu_mc.InventoryLists_mc" };
+
+		// SkyUI's bottom bar, then the game's own
+		constexpr std::array<const char*, 2> BAR_PATHS{ "_root.Menu_mc.bottomBar", "_root.Menu_mc.BottomBar_mc" };
 	}
 
 	void CharacterScreen::Install()
@@ -61,12 +66,16 @@ namespace ECM
 	void CharacterScreen::OnOpen()
 	{
 		listHidden        = false;
+		barHidden         = false;
 		itemDisplayHidden = false;
 		loggedListMissing = false;
 		showing           = Settings::values.openOnCharacter;
 		inventoryOpen     = true;
+		IconPack::Rescan();  // new pictures show without a restart
 		Equipment::RequestScan();
 		Equipment::Refresh();
+		rescanFrames = 0;
+		lastUpdate   = {};
 
 		const bool spii = GetModuleHandleW(L"ShowPlayerInInventory.dll") != nullptr;
 		logger::info("Inventory opened: enabled={} showing={} centreCamera={} ShowPlayerInInventory.dll {}",
@@ -76,9 +85,11 @@ namespace ECM
 	void CharacterScreen::OnClose()
 	{
 		inventoryOpen = false;
+		Page::Close();
 		CameraOverride::GetSingleton()->Reset();
 		SetItemDisplayHidden(false);
 		listHidden = false;  // the menu and its movie are gone
+		barHidden  = false;
 
 		if (settingsDirty) {
 			settingsDirty = false;
@@ -104,13 +115,39 @@ namespace ECM
 		CameraOverride::GetSingleton()->RequestFraming();
 	}
 
-	void CharacterScreen::Tick(RE::InventoryMenu* a_menu, float a_interval)
+	void CharacterScreen::Update(RE::InventoryMenu* a_menu, float a_interval)
 	{
-		if (!inventoryOpen.load() || !a_menu) {
+		if (!inventoryOpen.load()) {
+			return;
+		}
+
+		// once a frame, from whichever caller comes first
+		const auto now = std::chrono::steady_clock::now();
+		if (lastUpdate != std::chrono::steady_clock::time_point{} && now - lastUpdate < std::chrono::milliseconds(4)) {
+			return;
+		}
+		if (a_interval <= 0.0f) {
+			a_interval = lastUpdate == std::chrono::steady_clock::time_point{} ? 1.0f / 60.0f :
+			                                                                     std::min(0.1f, std::chrono::duration<float>(now - lastUpdate).count());
+		}
+		lastUpdate = now;
+
+		RE::GPtr<RE::InventoryMenu> held;
+		if (!a_menu) {
+			if (auto* ui = RE::UI::GetSingleton()) {
+				held   = ui->GetMenu<RE::InventoryMenu>();
+				a_menu = held.get();
+			}
+		}
+		if (!a_menu) {
 			return;
 		}
 
 		ApplyPendingEquips();
+		if (rescanFrames.load() > 0) {
+			--rescanFrames;
+			Equipment::RequestScan();
+		}
 		Equipment::Refresh();
 
 		const bool active = BoxesVisible();
@@ -119,11 +156,22 @@ namespace ECM
 		if (active || listHidden) {
 			SetListHidden(a_menu, active);
 		}
+		if (active || barHidden) {
+			SetBottomBarHidden(a_menu, active);
+		}
 		if (active != itemDisplayHidden) {
 			SetItemDisplayHidden(active);
 		}
 
 		CameraOverride::GetSingleton()->Tick(active && Settings::values.centreCamera, a_interval);
+
+		// the page shows with the character screen, and gets what changed
+		if (active && !Page::IsOpen()) {
+			Page::Open();
+		} else if (!active && Page::IsOpen()) {
+			Page::Close();
+		}
+		Page::Tick();
 	}
 
 	void CharacterScreen::SetListHidden(RE::InventoryMenu* a_menu, bool a_hidden)
@@ -168,10 +216,24 @@ namespace ECM
 		}
 	}
 
-	void CharacterScreen::ScheduleEquips()
+	void CharacterScreen::SetBottomBarHidden(RE::InventoryMenu* a_menu, bool a_hidden)
 	{
-		if (auto* tasks = SKSE::GetTaskInterface()) {
-			tasks->AddTask([] { GetSingleton()->ApplyPendingEquips(); });
+		auto* movie = a_menu->uiMovie.get();
+		if (!movie) {
+			return;
+		}
+		const char* found = nullptr;
+		for (const char* path : BAR_PATHS) {
+			RE::GFxValue clip;
+			if (movie->GetVariable(&clip, path) && clip.IsDisplayObject()) {
+				clip.SetMember("_visible", RE::GFxValue(!a_hidden));
+				found = path;
+				break;
+			}
+		}
+		if (barHidden != a_hidden) {
+			barHidden = a_hidden;
+			logger::info("Bottom bar {} ({})", a_hidden ? "hidden" : "shown", found ? found : "not found");
 		}
 	}
 
@@ -192,21 +254,11 @@ namespace ECM
 			}
 		}
 
-		// queued equips land over the next frame or two, and the movie may be paused, so rescan a few frames from here
-		struct Rescan
-		{
-			static void Run(int a_framesLeft)
-			{
-				Equipment::RequestScan();
-				Equipment::Refresh();
-				if (a_framesLeft > 0) {
-					if (auto* tasks = SKSE::GetTaskInterface()) {
-						tasks->AddTask([a_framesLeft] { Run(a_framesLeft - 1); });
-					}
-				}
-			}
-		};
-		Rescan::Run(3);
+		// queued equips land over the next frame or two, and the movie may be paused, so rescan now and on the next few
+		// frame ticks
+		Equipment::RequestScan();
+		Equipment::Refresh();
+		rescanFrames = 3;
 	}
 
 	void CharacterScreen::SetItemDisplayHidden(bool a_hidden)

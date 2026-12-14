@@ -4,7 +4,9 @@ namespace ECM::Settings
 {
 	namespace
 	{
-		constexpr int  VERSION = 1;
+		// 2: twelve boxes in the mockup's layout (power diamond, bow, ammo, dagger; amulet and one ring on the right).
+		// older box positions and per-box nudges were for ten boxes, so they're reset once
+		constexpr int  VERSION = 2;
 		constexpr auto SECTION = "General";
 		constexpr auto LAYOUT  = "Layout";
 
@@ -30,6 +32,7 @@ namespace ECM::Settings
 			{ "iGridColumns",     &Values::gridColumns },
 			{ "iGridRows",        &Values::gridRows },
 			{ "fGridCellScale",   &Values::gridCellScale },
+			{ "bShowIcons",       &Values::showIcons },
 			{ "iVersion",         &Values::version },
 		} };
 
@@ -83,10 +86,26 @@ namespace ECM::Settings
 		toggleKey = defaultKey;
 		ini.LoadKeybinds([&](CSimpleIniA& a_ini) { KEY_FIELDS.Load(a_ini, toggleKey, defaultKey); });
 
+		bool migrated = false;
+		if (values.version < 2) {
+			const Values defaults;
+			values.boxSize      = defaults.boxSize;
+			values.boxGap       = defaults.boxGap;
+			values.leftColumnX  = defaults.leftColumnX;
+			values.rightColumnX = defaults.rightColumnX;
+			values.columnY      = defaults.columnY;
+			values.gridCellScale = defaults.gridCellScale;
+			boxOffsets.fill(ImVec2{});
+			migrated = true;
+			logger::info("Settings from version {}: box layout reset for the twelve-box screen", values.version);
+		}
 		if (values.version != VERSION) {
 			values.version = VERSION;
 		}
 		Clamp();
+		if (migrated) {
+			Save();
+		}
 
 		logger::info("Settings loaded: enabled={} openOnCharacter={} centreCamera={} zoom={:.2f} box={:.0f} gap={:.0f} toggleKey=0x{:X}",
 			values.enabled, values.openOnCharacter, values.centreCamera, values.zoom, values.boxSize, values.boxGap, toggleKey.kKey);

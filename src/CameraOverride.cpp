@@ -1,6 +1,6 @@
 #include "CameraOverride.h"
 
-#include "BoxWindows.h"
+#include "Page.h"
 #include "Settings.h"
 
 namespace ECM
@@ -161,7 +161,7 @@ namespace ECM
 	void CameraOverride::OnCameraUpdate(FUCK::CameraControlState& a_state, float)
 	{
 		// FLICK's camera leaves the mouse alone while it's over one of our boxes
-		a_state.mouseLocked = BoxWindows::AnyHovered();
+		a_state.mouseLocked = Page::IsOpen();  // the page has the mouse while it shows
 	}
 
 	bool CameraOverride::IsCameraScrollBlocked()

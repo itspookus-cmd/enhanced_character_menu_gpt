@@ -88,6 +88,10 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           Copy-Item build/release/EnhancedCharacterMenu.dll $out
           Copy-Item build/release/EnhancedCharacterMenu.pdb $out
+          # the page, and the icons folder with its README. demo.js is for a browser only
+          New-Item -ItemType Directory -Force package/Magelight | Out-Null
+          Copy-Item -Recurse -Force magelight/EnhancedCharacterMenu package/Magelight/
+          Remove-Item -Force package/Magelight/EnhancedCharacterMenu/views/screen/demo.js
 
       - name: Upload
         uses: actions/upload-artifact@v4

@@ -1,9 +1,10 @@
 # Enhanced Character Menu: project rules
 
 SKSE plugin (C++23, CommonLibSSE-NG) that turns Skyrim's inventory into a Destiny-style
-character screen: character dead centre, five equipment boxes per side. Built on top of
-Show Player In Inventory (camera) and FLICK (UI, camera API). Menu Studio provides the
-background. See README.md and ROADMAP.md.
+character screen: character dead centre, six equipment boxes per side (the owner's mockup). Built on top of
+Show Player In Inventory (camera), FLICK (camera API, settings page) and Magelight UI (the
+character screen itself is an HTML page). Menu Studio provides the background. See README.md
+and ROADMAP.md.
 
 ## How we work
 
@@ -25,9 +26,17 @@ background. See README.md and ROADMAP.md.
 ## Code rules
 
 - Engine state (`RE::` singletons, camera, Scaleform) only on the main thread: menu events,
-  the InventoryMenu `AdvanceMovie` hook, `OnAsyncInput`, or `SKSE::GetTaskInterface()->AddUITask`.
-- FLICK `Draw()` runs on the render thread. Draw from snapshots; request changes through
-  flags that the main thread applies.
+  the InventoryMenu `AdvanceMovie` hook, `OnAsyncInput`, Magelight events (registered for the game
+  thread), or a task posted with Magelight's `PostGameTask`.
+- Magelight JS listeners run on its page thread: copy the argument and post with `PostGameTask`,
+  never SKSE `AddTask` (Magelight's threading contract). FLICK `Draw()` runs on the render thread.
+- Never queue an SKSE task from inside a task to get "the next frame": SKSE runs the queue until
+  it's empty, so that loops forever in one frame and freezes the game. Per-frame main-thread work
+  is `CharacterScreen::Update()`, called from the AdvanceMovie hook and from the page's "frame"
+  message, whichever comes first in a frame.
+- The page (`magelight/EnhancedCharacterMenu/views/screen/`) and the plugin talk through
+  `ecm_state` / `ecm_card` (to the page) and `ecm_send` (from it). Keep `src/Page.h` and `app.js`
+  in step. `demo.js` lets the page run in a browser; it isn't shipped.
 - Never leave the game changed after the menu closes: restore anything hidden or moved.
 - Pinned dependencies: CommonLib (`extern/CommonLibSSE`) and the FLICK API (`src/API`) are
   the same commits Show Player In Inventory builds against. Bump them deliberately.
@@ -36,6 +45,10 @@ background. See README.md and ROADMAP.md.
 ## Layout
 
 - `src/main.cpp`: plugin entry
+- `src/Page.cpp`: the Magelight view, UI mode, state and commands
+- `src/IconPack.cpp`: icon pack lookup and icon-list.csv
+- `src/Magelight/`: Magelight UI API headers (MIT, vendored; replace whole files to update)
+- `magelight/EnhancedCharacterMenu/`: the page and the icons folder, packaged as `Data/Magelight/...`
 - `src/API/`: FLICK API headers (submodule, do not edit)
 - `extern/CommonLibSSE/`: CommonLib (submodule, do not edit)
 - `docs/FINDINGS.md`: findings log

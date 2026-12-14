@@ -1,5 +1,8 @@
 #include "Equipment.h"
 
+#include "IconPack.h"
+#include "ItemInfo.h"
+
 // windows.h renames GetObject to GetObjectA, which hides BGSDefaultObjectManager::GetObject
 #undef GetObject
 
@@ -23,6 +26,16 @@ namespace ECM::Equipment
 		std::mutex           g_requestLock;
 		std::vector<Request> g_requests;
 
+		// the quick-swap boxes' weapons: the last bow and dagger used, kept in the co-save. main thread only
+		struct Remembered
+		{
+			RE::FormID  formID = 0;
+			std::string name;  // which copy: a tempered or enchanted one has its own name
+		};
+		std::array<Remembered, 2> g_remembered;  // bow, dagger
+
+		Remembered& Memory(Slot a_slot) { return g_remembered[a_slot == Slot::kBow ? 0 : 1]; }
+
 		constexpr std::size_t Index(Slot a_slot) { return static_cast<std::size_t>(a_slot); }
 
 		const RE::BGSEquipSlot* EquipSlot(RE::DEFAULT_OBJECT a_which)
@@ -43,6 +56,18 @@ namespace ECM::Equipment
 			return weapon && (weapon->IsTwoHandedSword() || weapon->IsTwoHandedAxe() || weapon->IsBow() || weapon->IsCrossbow());
 		}
 
+		bool IsBowLike(const RE::TESForm* a_form)
+		{
+			const auto* weapon = a_form ? a_form->As<RE::TESObjectWEAP>() : nullptr;
+			return weapon && (weapon->IsBow() || weapon->IsCrossbow());
+		}
+
+		bool IsDagger(const RE::TESForm* a_form)
+		{
+			const auto* weapon = a_form ? a_form->As<RE::TESObjectWEAP>() : nullptr;
+			return weapon && weapon->GetWeaponType() == RE::WEAPON_TYPE::kOneHandDagger;
+		}
+
 		// which box an armour piece belongs in. a full outfit that covers the head goes with the body
 		std::optional<Slot> ArmorSlot(const RE::TESObjectARMO* a_armor)
 		{
@@ -50,7 +75,7 @@ namespace ECM::Equipment
 				return Slot::kLeftHand;
 			}
 			if (a_armor->HasPartOf(BipedSlot::kBody)) {
-				return Slot::kBody;
+				return Slot::kChest;
 			}
 			if (a_armor->HasPartOf(BipedSlot::kHead) || a_armor->HasPartOf(BipedSlot::kHair) || a_armor->HasPartOf(BipedSlot::kCirclet)) {
 				return Slot::kHead;
@@ -62,10 +87,10 @@ namespace ECM::Equipment
 				return Slot::kFeet;
 			}
 			if (a_armor->HasPartOf(BipedSlot::kAmulet)) {
-				return Slot::kNeck;
+				return Slot::kAmulet;
 			}
 			if (a_armor->HasPartOf(BipedSlot::kRing)) {
-				return Slot::kRing1;
+				return Slot::kRing;
 			}
 			return std::nullopt;
 		}
@@ -86,10 +111,22 @@ namespace ECM::Equipment
 				if (!weapon->GetPlayable() || weapon->IsBound()) {
 					return {};
 				}
+				if (IsBowLike(weapon)) {
+					return { Slot::kRightHand, Slot::kBow };
+				}
 				if (IsTwoHanded(weapon)) {
 					return { Slot::kRightHand };
 				}
+				if (IsDagger(weapon)) {
+					return { Slot::kRightHand, Slot::kLeftHand, Slot::kDagger };
+				}
 				return { Slot::kRightHand, Slot::kLeftHand };
+			}
+			if (auto* ammo = a_object->As<RE::TESAmmo>()) {
+				if (ammo->GetPlayable()) {
+					return { Slot::kAmmo };
+				}
+				return {};
 			}
 			if (const auto* light = a_object->As<RE::TESObjectLIGH>()) {
 				if (light->CanBeCarried()) {
@@ -102,7 +139,8 @@ namespace ECM::Equipment
 		void AddInventory(RE::PlayerCharacter* a_player, std::array<std::vector<Candidate>, Settings::BOX_COUNT>& a_out)
 		{
 			auto inventory = a_player->GetInventory([](RE::TESBoundObject& a_object) {
-				return a_object.Is(RE::FormType::Armor) || a_object.Is(RE::FormType::Weapon) || a_object.Is(RE::FormType::Light);
+				return a_object.Is(RE::FormType::Armor) || a_object.Is(RE::FormType::Weapon) || a_object.Is(RE::FormType::Light) ||
+				       a_object.Is(RE::FormType::Ammo);
 			});
 
 			for (auto& [object, data] : inventory) {
@@ -114,6 +152,7 @@ namespace ECM::Equipment
 				if (targets.empty()) {
 					continue;
 				}
+				const std::string icon = IconPack::PathFor(object);
 
 				auto add = [&](const Candidate& a_base, bool a_wornRight, bool a_wornLeft) {
 					for (const Slot slot : targets) {
@@ -140,6 +179,9 @@ namespace ECM::Equipment
 							c.formID    = object->GetFormID();
 							c.count     = n;
 							c.listIndex = index;
+							c.icon      = icon;
+							c.tier      = std::to_underlying(ItemInfo::TierOf(object, xList));
+							c.favorite  = xList->HasType<RE::ExtraHotkey>();
 							const char* name = xList->GetDisplayName(object);
 							c.name      = name && *name ? name : BaseName(object);
 							add(c, xList->HasType<RE::ExtraWorn>(), xList->HasType<RE::ExtraWornLeft>());
@@ -154,6 +196,8 @@ namespace ECM::Equipment
 					c.formID = object->GetFormID();
 					c.count  = count - listed;
 					c.name   = BaseName(object);
+					c.icon   = icon;
+					c.tier   = std::to_underlying(ItemInfo::TierOf(object));
 					add(c, false, false);
 				}
 			}
@@ -182,11 +226,19 @@ namespace ECM::Equipment
 			SpellCollector collector;
 			a_player->VisitSpells(collector);
 
+			auto*      favourites = RE::MagicFavorites::GetSingleton();
+			const auto favourite  = [&](RE::TESForm* a_form) {
+				return favourites && std::ranges::find(favourites->spells, a_form) != favourites->spells.end();
+			};
+
 			for (auto* spell : collector.spells) {
 				Candidate c;
 				c.formID = spell->GetFormID();
 				c.name   = BaseName(spell);
 				c.kind   = Kind::kSpell;
+				c.icon   = IconPack::PathFor(spell);
+				c.tier   = std::to_underlying(ItemInfo::TierOf(spell));
+				c.favorite = favourite(spell);
 
 				switch (spell->GetSpellType()) {
 				case RE::MagicSystem::SpellType::kPower:
@@ -218,6 +270,9 @@ namespace ECM::Equipment
 						c.formID   = shout->GetFormID();
 						c.name     = BaseName(shout);
 						c.kind     = Kind::kShout;
+						c.icon     = IconPack::PathFor(shout);
+						c.tier     = std::to_underlying(ItemInfo::TierOf(shout));
+						c.favorite = favourite(shout);
 						c.equipped = power == shout;
 						a_out[Index(Slot::kPower)].push_back(std::move(c));
 					}
@@ -231,8 +286,17 @@ namespace ECM::Equipment
 			AddInventory(a_player, next);
 			AddMagic(a_player, next);
 
-			// a ring can only go in the first ring box in vanilla
-			next[Index(Slot::kRing2)].clear();
+			// the ammo the game has nocked: its stack may carry no worn mark
+			if (auto* ammo = a_player->GetCurrentAmmo()) {
+				auto& list = next[Index(Slot::kAmmo)];
+				if (std::ranges::none_of(list, [](const Candidate& a_c) { return a_c.equipped; })) {
+					for (auto& c : list) {
+						if (c.formID == ammo->GetFormID()) {
+							c.equipped = true;
+						}
+					}
+				}
+			}
 
 			for (auto& list : next) {
 				std::ranges::stable_sort(list, [](const Candidate& a, const Candidate& b) {
@@ -275,6 +339,77 @@ namespace ECM::Equipment
 			return byName;
 		}
 
+		// the live inventory entry for an object, and the copy (extra list) a candidate meant, for the favourite mark
+		std::pair<RE::InventoryEntryData*, RE::ExtraDataList*> LiveEntry(RE::PlayerCharacter* a_player, RE::TESBoundObject* a_object,
+			const Candidate& a_candidate)
+		{
+			auto* changes = a_player->GetInventoryChanges();
+			if (!changes || !changes->entryList) {
+				return { nullptr, nullptr };
+			}
+			for (auto* entry : *changes->entryList) {
+				if (!entry || entry->object != a_object) {
+					continue;
+				}
+				if (a_candidate.listIndex < 0 || !entry->extraLists) {
+					return { entry, nullptr };
+				}
+				RE::ExtraDataList* byName = nullptr;
+				std::int32_t       index  = 0;
+				for (auto* xList : *entry->extraLists) {
+					if (xList) {
+						const char* name    = xList->GetDisplayName(a_object);
+						const bool  matches = name && a_candidate.name == name;
+						if (index == a_candidate.listIndex && matches) {
+							return { entry, xList };
+						}
+						if (matches && !byName) {
+							byName = xList;
+						}
+					}
+					++index;
+				}
+				return { entry, byName };
+			}
+			return { nullptr, nullptr };
+		}
+
+		void ToggleFavourite(RE::PlayerCharacter* a_player, RE::TESForm* a_form, const Candidate& a_candidate)
+		{
+			const bool set = !a_candidate.favorite;
+			if (a_candidate.kind != Kind::kItem) {
+				auto* favourites = RE::MagicFavorites::GetSingleton();
+				if (!favourites) {
+					logger::warn("[Favourite] no magic favourites list");
+					return;
+				}
+				if (set) {
+					favourites->SetFavorite(a_form);
+				} else {
+					favourites->RemoveFavorite(a_form);
+				}
+			} else {
+				auto* object  = a_form->As<RE::TESBoundObject>();
+				auto* changes = a_player->GetInventoryChanges();
+				const auto [entry, xList] = object ? LiveEntry(a_player, object, a_candidate) : std::pair<RE::InventoryEntryData*, RE::ExtraDataList*>{};
+				if (!changes || !entry) {
+					logger::warn("[Favourite] {} isn't in the inventory's changed items, so it can't be marked", a_candidate.name);
+					return;
+				}
+				if (a_candidate.listIndex >= 0 && !xList) {
+					logger::warn("[Favourite] {} is no longer in the inventory as it was", a_candidate.name);
+					return;
+				}
+				if (set) {
+					changes->SetFavorite(entry, xList);
+				} else {
+					changes->RemoveFavorite(entry, xList);
+				}
+			}
+			logger::info("[Favourite] {} {} ({:08X}, copy {})", set ? "marked" : "unmarked", a_candidate.name, a_candidate.formID,
+				a_candidate.listIndex);
+		}
+
 		void Apply(const Request& a_request)
 		{
 			auto* player  = RE::PlayerCharacter::GetSingleton();
@@ -285,10 +420,22 @@ namespace ECM::Equipment
 				return;
 			}
 
-			const Slot slot = SLOTS[a_request.box].slot;
-			const auto* hand = slot == Slot::kLeftHand  ? EquipSlot(RE::DEFAULT_OBJECTS::kLeftHandEquip) :
-			                   slot == Slot::kRightHand ? EquipSlot(RE::DEFAULT_OBJECTS::kRightHandEquip) :
-			                                              nullptr;
+			if (a_request.favorite) {
+				ToggleFavourite(player, form, a_request.candidate);
+				return;
+			}
+
+			const Slot  slot      = SLOTS[a_request.box].slot;
+			const auto* leftHand  = EquipSlot(RE::DEFAULT_OBJECTS::kLeftHandEquip);
+			const auto* rightHand = EquipSlot(RE::DEFAULT_OBJECTS::kRightHandEquip);
+			const auto* hand      = slot == Slot::kLeftHand ? leftHand :
+			                        slot == Slot::kRightHand || slot == Slot::kDagger ? rightHand :
+			                                                                              nullptr;
+			if (slot == Slot::kDagger && a_request.unequip) {
+				// the dagger comes out of whichever hand holds it
+				auto* left = player->GetEquippedObject(true);
+				hand       = left && left->GetFormID() == a_request.candidate.formID ? leftHand : rightHand;
+			}
 			const char* verb = a_request.unequip ? "unequip" : "equip";
 
 			switch (a_request.candidate.kind) {
@@ -320,12 +467,22 @@ namespace ECM::Equipment
 							return;
 						}
 					}
-					// weapons go to the box's hand; armour, shields, two-handers and torches to their own slots
+					// checked again here: the page's list may be a frame or two old
+					if (player->GetItemCount(object) <= 0) {
+						logger::warn("[Equip] {} isn't in the inventory any more", a_request.candidate.name);
+						return;
+					}
+					// weapons go to the box's hand; armour, shields, two-handers, torches and ammo to their own slots.
+					// a whole stack of arrows is nocked at once
 					const RE::BGSEquipSlot* equipSlot = form->Is(RE::FormType::Weapon) && !IsTwoHanded(form) ? hand : nullptr;
+					const std::int32_t      count     = form->Is(RE::FormType::Ammo) ? std::max(1, a_request.candidate.count) : 1;
 					if (a_request.unequip) {
-						manager->UnequipObject(player, object, xList, 1, equipSlot);
+						manager->UnequipObject(player, object, xList, count, equipSlot);
 					} else {
-						manager->EquipObject(player, object, xList, 1, equipSlot);
+						manager->EquipObject(player, object, xList, count, equipSlot);
+						if (IsQuickSwap(slot)) {
+							Memory(slot) = { a_request.candidate.formID, a_request.candidate.name };
+						}
 					}
 				}
 				break;
@@ -333,6 +490,78 @@ namespace ECM::Equipment
 
 			logger::info("[Equip] {} {} ({:08X}) in {}", verb, a_request.candidate.name, a_request.candidate.formID, SLOTS[a_request.box].label);
 		}
+
+		// ---- the co-save: the quick-swap boxes' weapons
+
+		constexpr std::uint32_t SERIAL_ID      = 0x45434D4E;  // ECMN
+		constexpr std::uint32_t RECORD_QUICK   = 0x51535750;  // QSWP
+		constexpr std::uint32_t RECORD_VERSION = 1;
+		constexpr std::uint32_t MAX_NAME       = 512;
+
+		void OnSave(SKSE::SerializationInterface* a_intfc)
+		{
+			if (!a_intfc->OpenRecord(RECORD_QUICK, RECORD_VERSION)) {
+				logger::warn("[Save] couldn't write the quick-swap weapons");
+				return;
+			}
+			for (const auto& memory : g_remembered) {
+				const std::uint32_t length = static_cast<std::uint32_t>(std::min<std::size_t>(memory.name.size(), MAX_NAME));
+				a_intfc->WriteRecordData(memory.formID);
+				a_intfc->WriteRecordData(length);
+				if (length) {
+					a_intfc->WriteRecordData(memory.name.data(), length);
+				}
+			}
+		}
+
+		void OnRevert(SKSE::SerializationInterface*)
+		{
+			g_remembered = {};
+		}
+
+		void OnLoad(SKSE::SerializationInterface* a_intfc)
+		{
+			g_remembered = {};
+			std::uint32_t type = 0, version = 0, length = 0;
+			while (a_intfc->GetNextRecordInfo(type, version, length)) {
+				if (type != RECORD_QUICK || version != RECORD_VERSION) {
+					continue;
+				}
+				for (auto& memory : g_remembered) {
+					RE::FormID    saved = 0;
+					std::uint32_t size  = 0;
+					if (a_intfc->ReadRecordData(saved) != sizeof(saved) || a_intfc->ReadRecordData(size) != sizeof(size) || size > MAX_NAME) {
+						logger::warn("[Load] the quick-swap weapons in this save are damaged");
+						g_remembered = {};
+						return;
+					}
+					std::string name(size, '\0');
+					if (size && a_intfc->ReadRecordData(name.data(), size) != size) {
+						g_remembered = {};
+						return;
+					}
+					RE::FormID resolved = 0;
+					if (saved && a_intfc->ResolveFormID(saved, resolved)) {
+						memory = { resolved, std::move(name) };
+					}
+				}
+				logger::info("[Load] quick-swap: bow {:08X} \"{}\", dagger {:08X} \"{}\"", g_remembered[0].formID, g_remembered[0].name,
+					g_remembered[1].formID, g_remembered[1].name);
+			}
+		}
+	}
+
+	void RegisterSerialization()
+	{
+		auto* intfc = SKSE::GetSerializationInterface();
+		if (!intfc) {
+			logger::warn("No SKSE co-save: the bow and dagger boxes won't be remembered between sessions");
+			return;
+		}
+		intfc->SetUniqueID(SERIAL_ID);
+		intfc->SetSaveCallback(&OnSave);
+		intfc->SetLoadCallback(&OnLoad);
+		intfc->SetRevertCallback(&OnRevert);
 	}
 
 	void RequestScan()
@@ -358,6 +587,7 @@ namespace ECM::Equipment
 			if (a_form) {
 				a_state.formID = a_form->GetFormID();
 				a_state.name   = BaseName(a_form);
+				a_state.icon   = IconPack::PathFor(a_form);
 			}
 		};
 
@@ -375,11 +605,39 @@ namespace ECM::Equipment
 		}
 		fill(at(Slot::kLeftHand), left);
 
-		fill(at(Slot::kRing1), player->GetWornArmor(BipedSlot::kRing));
+		// a quick-swap box: the weapon of its kind in hand, which it then remembers, else the one it remembers if still carried
+		auto quick = [&](Slot a_slot, RE::TESForm* a_held) {
+			auto&       state  = at(a_slot);
+			auto&       memory = Memory(a_slot);
+			const auto& list   = g_candidates[Index(a_slot)];
+			if (a_held) {
+				fill(state, a_held);
+				state.inHand = true;
+				const auto copy = std::ranges::find_if(list, [&](const Candidate& a_c) { return a_c.equipped && a_c.formID == a_held->GetFormID(); });
+				memory = { a_held->GetFormID(), copy != list.end() ? copy->name : state.name };
+				return;
+			}
+			state.inHand = false;
+			if (!memory.formID) {
+				return;
+			}
+			auto copy = std::ranges::find_if(list, [&](const Candidate& a_c) { return a_c.formID == memory.formID && a_c.name == memory.name; });
+			if (copy == list.end()) {
+				copy = std::ranges::find_if(list, [&](const Candidate& a_c) { return a_c.formID == memory.formID; });
+			}
+			if (copy == list.end()) {
+				return;  // not carried any more; remembered in case it comes back
+			}
+			state.formID    = copy->formID;
+			state.name      = copy->name;
+			state.icon      = copy->icon;
+			state.tier      = copy->tier;
+			state.listIndex = copy->listIndex;
+		};
+		quick(Slot::kBow, IsBowLike(right) ? right : nullptr);
+		quick(Slot::kDagger, IsDagger(right) ? right : (IsDagger(left) ? left : nullptr));
 
-		auto& ring2     = at(Slot::kRing2);
-		ring2.available = false;
-		ring2.note      = "Skyrim lets you wear one ring";
+		fill(at(Slot::kAmmo), player->GetCurrentAmmo());
 
 		RE::TESForm* head = player->GetWornArmor(BipedSlot::kHead);
 		if (!head) {
@@ -390,13 +648,38 @@ namespace ECM::Equipment
 		}
 		fill(at(Slot::kHead), head);
 
-		fill(at(Slot::kBody), player->GetWornArmor(BipedSlot::kBody));
+		fill(at(Slot::kChest), player->GetWornArmor(BipedSlot::kBody));
 		fill(at(Slot::kHands), player->GetWornArmor(BipedSlot::kHands));
 		fill(at(Slot::kFeet), player->GetWornArmor(BipedSlot::kFeet));
-		fill(at(Slot::kNeck), player->GetWornArmor(BipedSlot::kAmulet));
+		fill(at(Slot::kAmulet), player->GetWornArmor(BipedSlot::kAmulet));
+		fill(at(Slot::kRing), player->GetWornArmor(BipedSlot::kRing));
 
 		for (std::size_t i = 0; i < Settings::BOX_COUNT; ++i) {
-			(*next)[i].candidates = g_candidates[i];
+			auto& state      = (*next)[i];
+			state.candidates = g_candidates[i];
+			if (!state.formID) {
+				continue;
+			}
+			// how many: arrows are one stack, maybe split over several copies
+			state.count = 0;
+			for (const auto& c : state.candidates) {
+				if (c.formID == state.formID) {
+					state.count += c.count;
+				}
+			}
+			state.count = std::max(1, state.count);
+			if (IsQuickSwap(SLOTS[i].slot) && !state.inHand) {
+				continue;  // its copy came from the scan already
+			}
+			// the equipped copy's tier and extra list, from the scan; else the base item's
+			const auto equipped = std::ranges::find_if(state.candidates,
+				[&](const Candidate& a_c) { return a_c.equipped && a_c.formID == state.formID; });
+			if (equipped != state.candidates.end()) {
+				state.tier      = equipped->tier;
+				state.listIndex = equipped->listIndex;
+			} else {
+				state.tier = std::to_underlying(ItemInfo::TierOf(RE::TESForm::LookupByID(state.formID)));
+			}
 		}
 
 		std::scoped_lock lock{ g_snapshotLock };

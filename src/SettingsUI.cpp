@@ -1,9 +1,10 @@
 #include "SettingsUI.h"
 
-#include "BoxWindows.h"
 #include "CameraOverride.h"
 #include "CharacterScreen.h"
-#include "Grid.h"
+#include "Equipment.h"
+#include "IconPack.h"
+#include "Page.h"
 #include "Settings.h"
 
 namespace ECM::SettingsUI
@@ -74,21 +75,14 @@ namespace ECM::SettingsUI
 		{
 			auto& v = Settings::values;
 			FUCK::SeparatorText("Boxes");
-			bool editing = Settings::editLayout.load();
-			if (FUCK::Checkbox("Edit layout (drag boxes)", &editing)) {
-				Settings::editLayout = editing;
-				logger::info("[Layout] edit mode {}", editing ? "on" : "off");
-			}
-			FUCK::SetTooltip("While on, drag any box to move it on its own. Open the inventory to see them.");
-
 			Slider("Box size", v.boxSize, 24.0f, 200.0f, "%.0f", "Each box's width and height, on a 1280x720 screen. Scales with your resolution.");
 			Slider("Gap between boxes", v.boxGap, 0.0f, 120.0f, "%.0f", "Space between boxes in a column.");
 			Slider("Left column", v.leftColumnX, -640.0f, 0.0f, "%.0f", "How far left of the centre the weapons column sits.");
 			Slider("Right column", v.rightColumnX, 0.0f, 640.0f, "%.0f", "How far right of the centre the armour column sits.");
 			Slider("Columns up/down", v.columnY, -300.0f, 300.0f, "%.0f", "Moves both columns up (negative) or down (positive).");
-			Slider("Box opacity", v.boxOpacity, 0.0f, 1.0f, "%.2f", "How dark the box backgrounds are.");
+			Slider("Box opacity", v.boxOpacity, 0.0f, 1.0f, "%.2f", "How dark the empty boxes are.");
 			Check("Show slot names", v.showLabels, "Shows each slot's name inside its box.");
-			Check("Show item counts", v.showCounts, "The small squares beside each box: one lit square for each other item you could put in that slot.");
+			Check("Show item counts", v.showCounts, "A small number on each box: how many other things you could put in that slot.");
 
 			FUCK::SeparatorText("Grid");
 			FUCK::SliderInt("Grid columns", &v.gridColumns, 1, 10);
@@ -102,6 +96,33 @@ namespace ECM::SettingsUI
 				Settings::Save();
 			}
 			Slider("Grid cell size", v.gridCellScale, 0.4f, 2.0f, "%.2f", "A grid cell's size against a box's.");
+
+			FUCK::SeparatorText("Item pictures");
+			if (Check("Show item pictures", v.showIcons, "Shows each item's picture from the icon pack. Off: names only.")) {
+				Equipment::RequestScan();
+			}
+			FUCK::Text("Icon pack: %d pictures", static_cast<int>(IconPack::FileCount()));
+			FUCK::TextDisabled("%s", "Data/Magelight/EnhancedCharacterMenu/icons/<plugin>/<form ID>.png, or icons/types/<type>.png");
+			if (FUCK::Button("Look for new pictures")) {
+				SKSE::GetTaskInterface()->AddTask([] {
+					IconPack::Rescan();
+					Equipment::RequestScan();
+				});
+			}
+			FUCK::SetTooltip("Reads the icons folder again. It's also read each time the inventory opens.");
+			FUCK::SameLine();
+			static std::atomic_int listed{ -2 };
+			if (FUCK::Button("Write the icon list")) {
+				SKSE::GetTaskInterface()->AddTask([] { listed = IconPack::WriteList(); });  // one-shot
+			}
+			FUCK::SetTooltip("Writes icon-list.csv next to the icons folder: every weapon, armour, torch, spell, power and shout in "
+							 "your load order, the file name its picture needs, and whether the pack has it.");
+			if (const int count = listed.load(); count >= 0) {
+				FUCK::Text("Wrote %d items to icon-list.csv (MO2: in Overwrite)", count);
+			} else if (count == -1) {
+				FUCK::Text("%s", "Couldn't write icon-list.csv, see the log");
+			}
+
 			if (FUCK::Button("Reset layout")) {
 				Settings::ResetLayout();
 				logger::info("[Layout] reset");
@@ -128,8 +149,14 @@ namespace ECM::SettingsUI
 			if (reason && *reason) {
 				FUCK::TextWrapped("Why: %s", reason);
 			}
-			FUCK::Text("Cursor over a box or the grid: %s", BoxWindows::AnyHovered() ? "yes" : "no");
-			FUCK::Text("Grid open for box: %d", Grid::OpenBox());
+			const auto page = Page::GetStatus();
+			FUCK::Text("Magelight UI: %s", page.host.c_str());
+			FUCK::Text("Page loaded: %s, has the mouse: %s, open: %s", page.domReady ? "yes" : "no", page.uiMode ? "yes" : "no",
+				Page::IsOpen() ? "yes" : "no");
+			if (!page.lastError.empty()) {
+				FUCK::TextWrapped("Last page problem: %s", page.lastError.c_str());
+			}
+			FUCK::Text("Icon pack: %d pictures", static_cast<int>(IconPack::FileCount()));
 			FUCK::TextDisabled("%s", "The same details are written to EnhancedCharacterMenu.log in the SKSE log folder.");
 		}
 
@@ -170,7 +197,8 @@ namespace ECM::SettingsUI
 					return true;
 				}
 
-				if (screen->Showing() && Settings::values.centreCamera && Settings::values.wheelZoom && !BoxWindows::AnyHovered()) {
+				// while the page shows it has the wheel, and asks for the zoom itself
+				if (screen->Showing() && Settings::values.centreCamera && Settings::values.wheelZoom && !Page::IsOpen()) {
 					if (FUCK::IsInputPressed(a_event, FUCK::Keys::kMouse_WheelUp)) {
 						screen->Zoom(+1);
 						return true;

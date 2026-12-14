@@ -1,0 +1,251 @@
+weapon,type,tier,rule,file,wiki_image,background_share
+Alessandra's Dagger,Dagger,Common,Otherwise Common,6 Common/Alessandras_Dagger.png,IronDagger_SK.png,0.91
+Blade of Sacrifice,Dagger,Epic,No material word; wiki upgrade material Ebony Ingot [guessed],3 Epic/Blade_of_Sacrifice.png,BladeofSacrifice.png,0.94
+Blade of Woe,Dagger,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Blade_of_Woe.png,TESV_Blade_of_Woe_crop.png,0.93
+Bloodthorn,Dagger,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Bloodthorn.png,SteelDagger_SK.png,0.93
+Borvir's Dagger,Dagger,Uncommon,No material word; wiki smithing perk Elven [guessed],5 Uncommon/Borvirs_Dagger.png,Elvendagger.png,0.92
+Daedric Dagger,Dagger,Legendary,Material in name: Daedric,2 Legendary/Daedric_Dagger.png,Daedricdagger.png,0.93
+Dragon Priest Dagger,Dagger,Common,Otherwise Common,6 Common/Dragon_Priest_Dagger.png,Dragon_priest_dagger.png,0.93
+Dragonbone Dagger,Dagger,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Dagger.png,Dragondagger.png,0.91
+Dwarven Dagger,Dagger,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Dagger.png,Dwarvendagger.png,0.91
+Ebony Dagger,Dagger,Epic,Material in name: Ebony,3 Epic/Ebony_Dagger.png,Ebonydagger.png,0.94
+Elven Dagger,Dagger,Uncommon,Material in name: Elven,5 Uncommon/Elven_Dagger.png,Elvendagger.png,0.92
+Glass Dagger,Dagger,Rare,Material in name: Glass,4 Rare/Glass_Dagger.png,GlassDagger_SK.png,0.90
+Iron Dagger,Dagger,Common,Material in name: Iron,6 Common/Iron_Dagger.png,IronDagger_SK.png,0.91
+Kahvozein's Fang,Dagger,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Kahvozeins_Fang.png,Dragon_priest_dagger.png,0.93
+Keening,Dagger,Mythic,Unique list (your examples),1 Mythic/Keening.png,Keening_Skyrim.png,0.91
+Mehrunes' Razor,Dagger,Mythic,Unique list (your examples),1 Mythic/Mehrunes_Razor.png,DA07MehrunesRazor.png,0.92
+Nettlebane,Dagger,Epic,No material word; wiki upgrade material Ebony Ingot [guessed],3 Epic/Nettlebane.png,Nettlebane.png,0.94
+Nordic Dagger,Dagger,Rare,Special set: Nordic,4 Rare/Nordic_Dagger.png,NordicDagger.png,0.94
+Orcish Dagger,Dagger,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_Dagger.png,OrcishDagger_SK.png,0.93
+Rundi's Dagger,Dagger,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Rundis_Dagger.png,SteelDagger_SK.png,0.93
+Skyforge Steel Dagger,Dagger,Rare,Special set: Skyforge,4 Rare/Skyforge_Steel_Dagger.png,SteelDagger_SK.png,0.93
+Stalhrim Dagger,Dagger,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Dagger.png,StalhrimD.png,0.94
+Steel Dagger,Dagger,Common,Material in name: Steel,6 Common/Steel_Dagger.png,SteelDagger_SK.png,0.93
+Valdr's Lucky Dagger,Dagger,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Valdrs_Lucky_Dagger.png,SteelDagger_SK.png,0.93
+Daedric Mace,Mace,Legendary,Material in name: Daedric,2 Legendary/Daedric_Mace.png,Daedricmace.png,0.91
+Dragonbone Mace,Mace,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Mace.png,Dragonmace.png,0.94
+Dwarven Mace,Mace,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Mace.png,Dwarvenmace.png,0.92
+Ebony Mace,Mace,Epic,Material in name: Ebony,3 Epic/Ebony_Mace.png,Ebonymace.png,0.92
+Elven Mace,Mace,Uncommon,Material in name: Elven,5 Uncommon/Elven_Mace.png,Elvenmace.png,0.92
+Glass Mace,Mace,Rare,Material in name: Glass,4 Rare/Glass_Mace.png,GlassMace_SK.png,0.92
+Horksbane,Mace,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Horksbane.png,SteelMace_SK.png,0.94
+Iron Mace,Mace,Common,Material in name: Iron,6 Common/Iron_Mace.png,IronMace_SK.png,0.91
+Lunar Iron Mace,Mace,Common,Material in name: Iron,6 Common/Lunar_Iron_Mace.png,IronMace_SK.png,0.91
+Lunar Steel Mace,Mace,Common,Material in name: Steel,6 Common/Lunar_Steel_Mace.png,SteelMace_SK.png,0.94
+Mace of Molag Bal,Mace,Mythic,Unique list (Daedric artifact),1 Mythic/Mace_of_Molag_Bal.png,DA10MaceofMolagBal.png,0.92
+Nordic Mace,Mace,Rare,Special set: Nordic,4 Rare/Nordic_Mace.png,NordicMace.png,0.93
+Orcish Mace,Mace,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_Mace.png,OrcishMace_SK.png,0.93
+Prelate's Mace,Mace,Uncommon,No material word; wiki smithing perk Elven [guessed],5 Uncommon/Prelates_Mace.png,Elvenmace.png,0.92
+Stalhrim Mace,Mace,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Mace.png,StalhrimMace.png,0.88
+Steel Mace,Mace,Common,Material in name: Steel,6 Common/Steel_Mace.png,SteelMace_SK.png,0.94
+Akaviri Sword,Sword,Rare,Special set: Blades/Akaviri,4 Rare/Akaviri_Sword.png,Bladessword.png,0.98
+Amren's Family Sword,Sword,Common,Otherwise Common,6 Common/Amrens_Family_Sword.png,Iron_Sword.png,0.95
+Ancient Nord Sword,Sword,Common,Material in name: Ancient Nord,6 Common/Ancient_Nord_Sword.png,Draugrsword.png,0.94
+Blades Sword,Sword,Rare,Special set: Blades/Akaviri,4 Rare/Blades_Sword.png,Bladessword.png,0.98
+Bloodscythe,Sword,Legendary,No material word; wiki smithing perk Daedric [guessed],2 Legendary/Bloodscythe.png,Scimitar.png,0.92
+Bolar's Oathblade,Sword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Bolars_Oathblade.png,Bladessword.png,0.98
+Ceremonial Sword,Sword,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Ceremonial_Sword.png,Draugrsword.png,0.94
+Chillrend,Sword,Mythic,Unique list (your examples),1 Mythic/Chillrend.png,Glassswordchillrend.png,0.93
+Daedric Sword,Sword,Legendary,Material in name: Daedric,2 Legendary/Daedric_Sword.png,Daedricsword.png,0.95
+Dawnbreaker,Sword,Mythic,Unique list (your examples),1 Mythic/Dawnbreaker.png,Dawnbreaker.png,0.95
+Dragonbane,Sword,Mythic,Unique list (your examples),1 Mythic/Dragonbane.png,Bladessword.png,0.98
+Dragonbone Sword,Sword,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Sword.png,Dragonsword.png,0.95
+Drainheart Sword,Sword,Common,Otherwise Common,6 Common/Drainheart_Sword.png,DrainheartSword.png,0.94
+Dwarven Sword,Sword,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Sword.png,Dwarvensword.png,0.94
+Ebony Sword,Sword,Epic,Material in name: Ebony,3 Epic/Ebony_Sword.png,Ebonysword.png,0.96
+Eduj,Sword,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Eduj.png,Nordherosword.png,0.94
+Elven Sword,Sword,Uncommon,Material in name: Elven,5 Uncommon/Elven_Sword.png,Elvensword.png,0.93
+Falmer Sword,Sword,Uncommon,Material in name: Falmer,5 Uncommon/Falmer_Sword.png,Skyrim-FalmerSword.png,0.95
+Forsworn Sword,Sword,Uncommon,Material in name: Forsworn,5 Uncommon/Forsworn_Sword.png,ForswornSword.png,0.96
+Gauldur Blackblade,Sword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Gauldur_Blackblade.png,Draugrsword.png,0.94
+Ghostblade,Sword,Mythic,Unique list (your examples),1 Mythic/Ghostblade.png,Ghostblade.png,0.94
+Glass Sword,Sword,Rare,Material in name: Glass,4 Rare/Glass_Sword.png,Glass_sword.png,0.93
+Grimsever,Sword,Rare,No material word; wiki smithing perk Glass [guessed],4 Rare/Grimsever.png,Glass_sword.png,0.93
+Harkon's Sword,Sword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Harkons_Sword.png,Harkon's_sword.png,0.94
+Herebane's Courage,Sword,Uncommon,No material word; wiki smithing perk Elven [guessed],5 Uncommon/Herebanes_Courage.png,Elvensword.png,0.93
+Hjalti's Sword,Sword,Common,Otherwise Common,6 Common/Hjaltis_Sword.png,Draugrsword.png,0.94
+Honed Ancient Nord Sword,Sword,Rare,Special set: Honed Ancient Nord/Honed Falmer,4 Rare/Honed_Ancient_Nord_Sword.png,Draugrsword.png,0.94
+Honed Falmer Sword,Sword,Rare,Special set: Honed Ancient Nord/Honed Falmer,4 Rare/Honed_Falmer_Sword.png,Skyrim-FalmerSword.png,0.95
+Imperial Sword,Sword,Common,Material in name: Imperial,6 Common/Imperial_Sword.png,ImperialSword.png,0.93
+Iron Sword,Sword,Common,Material in name: Iron,6 Common/Iron_Sword.png,Iron_Sword.png,0.95
+Lunar Iron Sword,Sword,Common,Material in name: Iron,6 Common/Lunar_Iron_Sword.png,Iron_Sword.png,0.95
+Lunar Steel Sword,Sword,Common,Material in name: Steel,6 Common/Lunar_Steel_Sword.png,Steel_Sword.png,0.94
+Miraak's Sword,Sword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Miraaks_Sword.png,Miraaksword.png,0.93
+Nightingale Blade,Sword,Mythic,Unique list (your examples),1 Mythic/Nightingale_Blade.png,Nightingale_Blade.png,0.94
+Nord Hero Sword,Sword,Rare,Special set: Nord Hero,4 Rare/Nord_Hero_Sword.png,Nordherosword.png,0.94
+Nordic Sword,Sword,Rare,Special set: Nordic,4 Rare/Nordic_Sword.png,NordicSword.png,0.95
+Phantom Sword,Sword,Common,Otherwise Common,6 Common/Phantom_Sword.png,Boundswordequip.png,0.47
+Queen Freydis's Sword,Sword,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Queen_Freydiss_Sword.png,Steel_Sword.png,0.94
+Red Eagle's Bane,Sword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Red_Eagles_Bane.png,RedEaglesBane.png,0.94
+Red Eagle's Fury,Sword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Red_Eagles_Fury.png,RedEaglesFury.png,0.94
+Scimitar,Sword,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Scimitar.png,Scimitar.png,0.92
+Silver Sword,Sword,Uncommon,Material in name: Silver,5 Uncommon/Silver_Sword.png,SilverSword.png,0.95
+Skyforge Steel Sword,Sword,Rare,Special set: Skyforge,4 Rare/Skyforge_Steel_Sword.png,Steel_Sword.png,0.94
+Stalhrim Sword,Sword,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Sword.png,StalhrimS.png,0.94
+Steel Sword,Sword,Common,Material in name: Steel,6 Common/Steel_Sword.png,Steel_Sword.png,0.94
+Soulrender,Sword,Legendary,No material word; wiki smithing perk Daedric [guessed],2 Legendary/Soulrender.png,Scimitar.png,0.92
+The Pale Blade,Sword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/The_Pale_Blade.png,Draugrsword.png,0.94
+Vilkas's Sword,Sword,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Vilkass_Sword.png,Steel_Sword.png,0.94
+Windshear,Sword,Mythic,Unique list (your examples),1 Mythic/Windshear.png,Scimitar.png,0.92
+Wooden Sword,Sword,Common,Material in name: wood,6 Common/Wooden_Sword.png,Wooden_sword.png,0.93
+Ancient Nord War Axe,War Axe,Common,Material in name: Ancient Nord,6 Common/Ancient_Nord_War_Axe.png,Draugrhandaxe.png,0.88
+Ancient Nordic Pickaxe,War Axe,Common,Material in name: Ancient Nord,6 Common/Ancient_Nordic_Pickaxe.png,Ancient_nordic_pickaxe.png,0.89
+Balgruuf's War Axe,War Axe,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Balgruufs_War_Axe.png,SteelWarAxe_SK.png,0.91
+Ceremonial Axe,War Axe,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Ceremonial_Axe.png,Draugrhandaxe.png,0.88
+Daedric War Axe,War Axe,Legendary,Material in name: Daedric,2 Legendary/Daedric_War_Axe.png,Daedricwaraxe.png,0.90
+Dawnguard Rune Axe,War Axe,Rare,Special set: Dawnguard,4 Rare/Dawnguard_Rune_Axe.png,Dawnguardruneaxe.png,0.90
+Dawnguard War Axe,War Axe,Rare,Special set: Dawnguard,4 Rare/Dawnguard_War_Axe.png,Dawnguardwaraxe.png,0.89
+Dragonbone War Axe,War Axe,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_War_Axe.png,Dragonwaraxe.png,0.91
+Dwarven War Axe,War Axe,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_War_Axe.png,Dwarvenhandaxe.png,0.90
+Ebony War Axe,War Axe,Epic,Material in name: Ebony,3 Epic/Ebony_War_Axe.png,Ebonywaraxe.png,0.93
+Elven War Axe,War Axe,Uncommon,Material in name: Elven,5 Uncommon/Elven_War_Axe.png,Elvenwaraxe.png,0.88
+Falmer War Axe,War Axe,Uncommon,Material in name: Falmer,5 Uncommon/Falmer_War_Axe.png,Skyrim-FalmerWarAxe.png,0.90
+Forsworn Axe,War Axe,Uncommon,Material in name: Forsworn,5 Uncommon/Forsworn_Axe.png,Forsworn_Axe.png,0.91
+Ghorbash's Ancestral Axe,War Axe,Common,Otherwise Common,6 Common/Ghorbashs_Ancestral_Axe.png,Ghorbash_ancestral_axe.png,0.87
+Glass War Axe,War Axe,Rare,Material in name: Glass,4 Rare/Glass_War_Axe.png,GlassWarAxe_SK.png,0.87
+Hoarfrost,War Axe,Common,Otherwise Common,6 Common/Hoarfrost.png,Ancient_nordic_pickaxe.png,0.89
+Honed Draugr War Axe,War Axe,Rare,Special set: Honed Ancient Nord/Honed Falmer,4 Rare/Honed_Draugr_War_Axe.png,Draugrhandaxe.png,0.88
+Honed Falmer War Axe,War Axe,Rare,Special set: Honed Ancient Nord/Honed Falmer,4 Rare/Honed_Falmer_War_Axe.png,Skyrim-FalmerWarAxe.png,0.90
+Illusory War Axe,War Axe,Common,Otherwise Common,6 Common/Illusory_War_Axe.png,Draugrhandaxe.png,0.88
+Iron War Axe,War Axe,Common,Material in name: Iron,6 Common/Iron_War_Axe.png,IronWarAxe_SK.png,0.87
+Lunar Iron War Axe,War Axe,Common,Material in name: Iron,6 Common/Lunar_Iron_War_Axe.png,IronWarAxe_SK.png,0.87
+Lunar Steel War Axe,War Axe,Common,Material in name: Steel,6 Common/Lunar_Steel_War_Axe.png,SteelWarAxe_SK.png,0.91
+Nord Hero War Axe,War Axe,Rare,Special set: Nord Hero,4 Rare/Nord_Hero_War_Axe.png,Nordherohandaxe.png,0.88
+Nordic War Axe,War Axe,Rare,Special set: Nordic,4 Rare/Nordic_War_Axe.png,NordicWaraxe.png,0.89
+Notched Pickaxe,War Axe,Common,Otherwise Common,6 Common/Notched_Pickaxe.png,TESV_Notched_Pickaxe_Crop.png,0.10
+Okin,War Axe,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Okin.png,Nordherohandaxe.png,0.88
+Orcish War Axe,War Axe,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_War_Axe.png,OrcishWarAxe_SK.png,0.89
+Pickaxe,War Axe,Common,Otherwise Common,6 Common/Pickaxe.png,TESV_Pickaxe.png,0.89
+Poacher's Axe,War Axe,Common,Otherwise Common,6 Common/Poachers_Axe.png,Poachers_axe.png,0.91
+Skyforge Steel War Axe,War Axe,Rare,Special set: Skyforge,4 Rare/Skyforge_Steel_War_Axe.png,SteelWarAxe_SK.png,0.91
+Stalhrim War Axe,War Axe,Epic,Special set: Stalhrim,3 Epic/Stalhrim_War_Axe.png,StalhrimWA.png,0.90
+Steel War Axe,War Axe,Common,Material in name: Steel,6 Common/Steel_War_Axe.png,SteelWarAxe_SK.png,0.91
+Ulfric's War Axe,War Axe,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Ulfrics_War_Axe.png,SteelWarAxe_SK.png,0.91
+Woodcutter's Axe,War Axe,Common,Otherwise Common,6 Common/Woodcutters_Axe.png,Poachers_axe.png,0.91
+Ancient Nord Greatsword,Greatsword,Common,Material in name: Ancient Nord,6 Common/Ancient_Nord_Greatsword.png,Draugrgreatsword.png,0.91
+Balgruuf's Greatsword,Greatsword,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Balgruufs_Greatsword.png,SteelGreatsword_SK.png,0.92
+Bloodskal Blade,Greatsword,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Bloodskal_Blade.png,Bloodskal_Blade.png,0.92
+Daedric Greatsword,Greatsword,Legendary,Material in name: Daedric,2 Legendary/Daedric_Greatsword.png,Daedricgreatsword.png,0.89
+Dragonbone Greatsword,Greatsword,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Greatsword.png,Dragontwohander.png,0.91
+Dwarven Greatsword,Greatsword,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Greatsword.png,Dwarvengreatsword.png,0.90
+Ebony Greatsword,Greatsword,Epic,Material in name: Ebony,3 Epic/Ebony_Greatsword.png,Ebonygreatsword.png,0.94
+Ebony Blade,Greatsword,Mythic,Unique list (your examples),1 Mythic/Ebony_Blade.png,Ebonyblade.png,0.96
+Elven Greatsword,Greatsword,Uncommon,Material in name: Elven,5 Uncommon/Elven_Greatsword.png,Elvengreatsword.png,0.91
+Glass Greatsword,Greatsword,Rare,Material in name: Glass,4 Rare/Glass_Greatsword.png,GlassGreatsword_SK.png,0.90
+Honed Ancient Nord Greatsword,Greatsword,Rare,Special set: Honed Ancient Nord/Honed Falmer,4 Rare/Honed_Ancient_Nord_Greatsword.png,Draugrgreatsword.png,0.91
+Iron Greatsword,Greatsword,Common,Material in name: Iron,6 Common/Iron_Greatsword.png,IronGreatsword_SK.png,0.92
+Nord Hero Greatsword,Greatsword,Rare,Special set: Nord Hero,4 Rare/Nord_Hero_Greatsword.png,Nordherogreatsword.png,0.91
+Nordic Greatsword,Greatsword,Rare,Special set: Nordic,4 Rare/Nordic_Greatsword.png,NordicGreatsword.png,0.91
+Orcish Greatsword,Greatsword,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_Greatsword.png,OrcishGreatsword_SK.png,0.92
+Silver Greatsword,Greatsword,Uncommon,Material in name: Silver,5 Uncommon/Silver_Greatsword.png,Silver_Greatsword.png,0.91
+Skyforge Steel Greatsword,Greatsword,Rare,Special set: Skyforge,4 Rare/Skyforge_Steel_Greatsword.png,SteelGreatsword_SK.png,0.92
+Stalhrim Greatsword,Greatsword,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Greatsword.png,StalhrimGS.png,0.91
+Steel Greatsword,Greatsword,Common,Material in name: Steel,6 Common/Steel_Greatsword.png,SteelGreatsword_SK.png,0.92
+Stormfang,Greatsword,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Stormfang.png,SteelGreatsword_SK.png,0.92
+Ancient Nord Battle Axe,Battleaxe,Common,Material in name: Ancient Nord,6 Common/Ancient_Nord_Battle_Axe.png,Draugrbattleaxe.png,0.92
+Daedric Battleaxe,Battleaxe,Legendary,Material in name: Daedric,2 Legendary/Daedric_Battleaxe.png,Daedricbattleaxe.png,0.88
+Dragonbone Battleaxe,Battleaxe,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Battleaxe.png,Dragonbattleaxe.png,0.90
+Drainblood Battleaxe,Battleaxe,Common,Otherwise Common,6 Common/Drainblood_Battleaxe.png,DrainbloodBattleaxe.png,0.93
+Dwarven Battleaxe,Battleaxe,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Battleaxe.png,Dwarvenbattleaxe.png,0.90
+Ebony Battleaxe,Battleaxe,Epic,Material in name: Ebony,3 Epic/Ebony_Battleaxe.png,Ebonybattleaxe.png,0.87
+Elven Battleaxe,Battleaxe,Uncommon,Material in name: Elven,5 Uncommon/Elven_Battleaxe.png,Elvenbattleaxe.png,0.90
+Glass Battleaxe,Battleaxe,Rare,Material in name: Glass,4 Rare/Glass_Battleaxe.png,Glass_battleaxe_skyrim.png,0.89
+Headsman's Axe,Battleaxe,Common,Otherwise Common,6 Common/Headsmans_Axe.png,Headsman's_Axe.png,0.95
+Honed Ancient Nord Battle Axe,Battleaxe,Rare,Special set: Honed Ancient Nord/Honed Falmer,4 Rare/Honed_Ancient_Nord_Battle_Axe.png,Draugrbattleaxe.png,0.92
+Iron Battleaxe,Battleaxe,Common,Material in name: Iron,6 Common/Iron_Battleaxe.png,IronBattleAxe_SK.png,0.91
+Nord Hero Battle Axe,Battleaxe,Rare,Special set: Nord Hero,4 Rare/Nord_Hero_Battle_Axe.png,Nordherobattleaxe.png,0.92
+Nordic Battleaxe,Battleaxe,Rare,Special set: Nordic,4 Rare/Nordic_Battleaxe.png,NordicBattleaxe.png,0.90
+Orcish Battleaxe,Battleaxe,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_Battleaxe.png,Orcish_Battleaxe_copy_large.png,0.92
+Skyforge Steel Battleaxe,Battleaxe,Rare,Special set: Skyforge,4 Rare/Skyforge_Steel_Battleaxe.png,SteelBattleAxe_SK.png,0.88
+Stalhrim Battleaxe,Battleaxe,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Battleaxe.png,StalhrimBattleAxe.png,0.86
+Steel Battleaxe of Fiery Souls,Battleaxe,Common,Material in name: Steel,6 Common/Steel_Battleaxe_of_Fiery_Souls.png,SteelBattleAxe_SK.png,0.88
+Steel Battleaxe,Battleaxe,Common,Material in name: Steel,6 Common/Steel_Battleaxe.png,SteelBattleAxe_SK.png,0.88
+Rueful Axe,Battleaxe,Mythic,Unique list (Daedric artifact),1 Mythic/Rueful_Axe.png,RuefulAxe.png,0.92
+The Woodsman's Friend,Battleaxe,Common,Otherwise Common,6 Common/The_Woodsmans_Friend.png,IronBattleAxe_SK.png,0.91
+Tsun's Battleaxe,Battleaxe,Common,Otherwise Common,6 Common/Tsuns_Battleaxe.png,Draugrbattleaxe.png,0.92
+Wuuthrad,Battleaxe,Mythic,Unique list (your examples),1 Mythic/Wuuthrad.png,TESV_Wuuthrad.png,0.92
+Aegisbane,Warhammer,Common,Otherwise Common,6 Common/Aegisbane.png,TESV_Aegisbane_Crop.png,0.93
+Champion's Cudgel,Warhammer,Common,Otherwise Common,6 Common/Champions_Cudgel.png,Champion's_Cudgel.png,0.93
+Daedric Warhammer,Warhammer,Legendary,Material in name: Daedric,2 Legendary/Daedric_Warhammer.png,Daedricwarhammer.png,0.91
+Dawnguard Warhammer,Warhammer,Rare,Special set: Dawnguard,4 Rare/Dawnguard_Warhammer.png,Dawnguardwarhammer.png,0.94
+Dawnguard Rune Hammer,Warhammer,Rare,Special set: Dawnguard,4 Rare/Dawnguard_Rune_Hammer.png,Dawnguardrunehammer.png,0.94
+Dragonbone Warhammer,Warhammer,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Warhammer.png,Dragonwarhammer.png,0.90
+Dwarven Warhammer,Warhammer,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Warhammer.png,Dwarvenwarhammer.png,0.91
+Ebony Warhammer,Warhammer,Epic,Material in name: Ebony,3 Epic/Ebony_Warhammer.png,Ebonywarhammer.png,0.92
+Elven Warhammer,Warhammer,Uncommon,Material in name: Elven,5 Uncommon/Elven_Warhammer.png,Elvenwarhammer.png,0.92
+Glass Warhammer,Warhammer,Rare,Material in name: Glass,4 Rare/Glass_Warhammer.png,GlassWarhammer_SK.png,0.91
+Iron Warhammer,Warhammer,Common,Material in name: Iron,6 Common/Iron_Warhammer.png,IronWarhammer_SK.png,0.92
+Nordic Warhammer,Warhammer,Rare,Special set: Nordic,4 Rare/Nordic_Warhammer.png,NordicWarhammer.png,0.92
+Orcish Warhammer,Warhammer,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_Warhammer.png,OrcishWarhammer_SK.png,0.92
+Shagrol's Warhammer,Warhammer,Uncommon,No material word; wiki smithing perk Orcish [guessed],5 Uncommon/Shagrols_Warhammer.png,OrcishWarhammer_SK.png,0.92
+Stalhrim Warhammer,Warhammer,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Warhammer.png,StalhrimWH.png,0.88
+Steel Warhammer,Warhammer,Common,Material in name: Steel,6 Common/Steel_Warhammer.png,SteelWarhammer_SK.png,0.92
+The Longhammer,Warhammer,Uncommon,No material word; wiki smithing perk Orcish [guessed],5 Uncommon/The_Longhammer.png,OrcishWarhammer_SK.png,0.92
+Trollsbane,Warhammer,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Trollsbane.png,SteelWarhammer_SK.png,0.92
+Volendrung,Warhammer,Mythic,Unique list (Daedric artifact),1 Mythic/Volendrung.png,DAVolendrung.png,0.89
+Ancient Nord Bow,Bow,Common,Material in name: Ancient Nord,6 Common/Ancient_Nord_Bow.png,Draugrbowskinned.png,0.90
+Angi's Bow,Bow,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Angis_Bow.png,HuntingBow.png,0.97
+Auriel's Bow,Bow,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Auriels_Bow.png,Auriels_bow.png,0.93
+Bound Bow,Bow,Common,Otherwise Common,6 Common/Bound_Bow.png,MAGINVBoundWeapon.png,0.41
+Bow of Shadows,Bow,Epic,No material word; wiki upgrade material Ebony Ingot [guessed],3 Epic/Bow_of_Shadows.png,Bow_of_Shadows_(Skyrim_Creation_Club_Item).png,0.96
+Bow of the Hunt,Bow,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Bow_of_the_Hunt.png,HuntingBow.png,0.97
+Daedric Bow,Bow,Legendary,Material in name: Daedric,2 Legendary/Daedric_Bow.png,Daedricbowskinned.png,0.92
+Dragonbone Bow,Bow,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Bow.png,Dragonbow.png,0.95
+Drainspell Bow,Bow,Common,Otherwise Common,6 Common/Drainspell_Bow.png,DrainspellBow.png,0.93
+Dravin's Bow,Bow,Common,No material word; wiki smithing perk Steel [guessed],6 Common/Dravins_Bow.png,HuntingBow.png,0.97
+Dwarven Bow,Bow,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Bow.png,Dwarvenbowskinned.png,0.91
+Dwarven Black Bow of Fate,Bow,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Black_Bow_of_Fate.png,Dwarven_black_bow_of_fate.png,0.92
+Ebony Bow,Bow,Epic,Material in name: Ebony,3 Epic/Ebony_Bow.png,Ebonybowskinned.png,0.91
+Elven Bow,Bow,Uncommon,Material in name: Elven,5 Uncommon/Elven_Bow.png,Elvenbowskinned.png,0.92
+Falmer Bow,Bow,Uncommon,Material in name: Falmer,5 Uncommon/Falmer_Bow.png,FalmerBow.png,0.91
+Falmer Supple Bow,Bow,Rare,Special set: Honed Falmer (its bow) [guessed],4 Rare/Falmer_Supple_Bow.png,FalmerBow.png,0.91
+Firiniel's End,Bow,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Firiniels_End.png,Elvenbowskinned.png,0.92
+Forsworn Bow,Bow,Uncommon,Material in name: Forsworn,5 Uncommon/Forsworn_Bow.png,Forsworn_Bow.png,0.94
+Froki's Bow,Bow,Common,Otherwise Common,6 Common/Frokis_Bow.png,Longbow.png,0.98
+Gauldur Blackbow,Bow,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Gauldur_Blackbow.png,Draugrbowskinned.png,0.90
+Glass Bow,Bow,Rare,Material in name: Glass,4 Rare/Glass_Bow.png,GlassBow_SK.png,0.90
+Glass Bow of the Stag Prince,Bow,Rare,Material in name: Glass,4 Rare/Glass_Bow_of_the_Stag_Prince.png,GlassBow_SK.png,0.90
+Hunting Bow,Bow,Common,Material in name: Hunting Bow,6 Common/Hunting_Bow.png,HuntingBow.png,0.97
+Imperial Bow,Bow,Common,Material in name: Imperial,6 Common/Imperial_Bow.png,ImperialBow.png,0.97
+Karliah's Bow,Bow,Common,Otherwise Common,6 Common/Karliahs_Bow.png,NightingaleBow.png,0.95
+Long Bow,Bow,Common,Material in name: Long Bow,6 Common/Long_Bow.png,Longbow.png,0.98
+Nord Hero Bow,Bow,Rare,Special set: Nord Hero,4 Rare/Nord_Hero_Bow.png,Nordherobow.png,0.90
+Nordic Bow,Bow,Rare,Special set: Nordic,4 Rare/Nordic_Bow.png,NordicBow.png,0.91
+Orcish Bow,Bow,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_Bow.png,OrcishBow_SK.png,0.93
+Stalhrim Bow,Bow,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Bow.png,StalhrimB.png,0.93
+Supple Ancient Nord Bow,Bow,Rare,Special set: Honed Ancient Nord (its bow) [guessed],4 Rare/Supple_Ancient_Nord_Bow.png,Draugrbowskinned.png,0.90
+Nightingale Bow,Bow,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Nightingale_Bow.png,NightingaleBow.png,0.95
+Zephyr,Bow,Mythic,"Unique list (added by me, one-of-a-kind quest weapon)",1 Mythic/Zephyr.png,Dwarvenbowskinned.png,0.91
+Crossbow,Crossbow,Rare,Special set: crossbows,4 Rare/Crossbow.png,Crossbow.png,0.89
+Dwarven Crossbow,Crossbow,Rare,Special set: crossbows,4 Rare/Dwarven_Crossbow.png,Dwarvencrossbow3.png,0.85
+Enhanced Crossbow,Crossbow,Rare,Special set: crossbows,4 Rare/Enhanced_Crossbow.png,Crossbow.png,0.89
+Enhanced Dwarven Crossbow,Crossbow,Rare,Special set: crossbows,4 Rare/Enhanced_Dwarven_Crossbow.png,Dwarvencrossbow3.png,0.85
+Ancient Nord Arrow,Arrow,Common,Material in name: Ancient Nord,6 Common/Ancient_Nord_Arrow.png,Draugrarrow.png,0.84
+Bloodcursed Elven Arrow,Arrow,Uncommon,Material in name: Elven,5 Uncommon/Bloodcursed_Elven_Arrow.png,Aurielsarrowblood.png,0.81
+Daedric Arrow,Arrow,Legendary,Material in name: Daedric,2 Legendary/Daedric_Arrow.png,Daedricarrow.png,0.82
+Dragonbone Arrow,Arrow,Legendary,Material in name: Dragonbone,2 Legendary/Dragonbone_Arrow.png,DragonboneArrows.png,0.82
+Dwarven Arrow,Arrow,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Arrow.png,Dwarvenarrow.png,0.82
+Dwarven Sphere Centurion Arrow,Arrow,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Sphere_Centurion_Arrow.png,Dwarvenspherearrow.png,0.83
+Ebony Arrow,Arrow,Epic,Material in name: Ebony,3 Epic/Ebony_Arrow.png,Ebonyarrow.png,0.77
+Elven Arrow,Arrow,Uncommon,Material in name: Elven,5 Uncommon/Elven_Arrow.png,Elvenarrow.png,0.82
+Falmer Arrow,Arrow,Uncommon,Material in name: Falmer,5 Uncommon/Falmer_Arrow.png,FalmerArrows.png,0.83
+Forsworn Arrow,Arrow,Uncommon,Material in name: Forsworn,5 Uncommon/Forsworn_Arrow.png,Forsworn_Arrow.png,0.83
+Glass Arrow,Arrow,Rare,Material in name: Glass,4 Rare/Glass_Arrow.png,GlassArrow_SK.png,0.81
+Iron Arrow,Arrow,Common,Material in name: Iron,6 Common/Iron_Arrow.png,IronArrow_SK.png,0.81
+Nordic Arrow,Arrow,Rare,Special set: Nordic,4 Rare/Nordic_Arrow.png,NordicArrow.png,0.83
+Orcish Arrow,Arrow,Uncommon,Material in name: Orcish,5 Uncommon/Orcish_Arrow.png,OrcishArrow_SK.png,0.80
+Practice Arrow,Arrow,Common,Otherwise Common,6 Common/Practice_Arrow.png,IronArrow_SK.png,0.81
+Riekling Spear,Arrow,Common,Otherwise Common,6 Common/Riekling_Spear.png,Riekling_spears.png,0.93
+Rusty Arrow,Arrow,Common,Otherwise Common,6 Common/Rusty_Arrow.png,Draugrarrow.png,0.84
+Stalhrim Arrow,Arrow,Epic,Special set: Stalhrim,3 Epic/Stalhrim_Arrow.png,StalhrimAR.png,0.76
+Steel Arrow,Arrow,Common,Material in name: Steel,6 Common/Steel_Arrow.png,SteelArrow_SK.png,0.81
+Sunhallowed Elven Arrow,Arrow,Uncommon,Material in name: Elven,5 Uncommon/Sunhallowed_Elven_Arrow.png,Aurielsarrow.png,0.81
+Dwarven Bolt,Bolt,Uncommon,Material in name: Dwarven,5 Uncommon/Dwarven_Bolt.png,Dwarvenbolt.png,0.74
+Exploding Dwarven Bolt of Fire,Bolt,Uncommon,Material in name: Dwarven,5 Uncommon/Exploding_Dwarven_Bolt_of_Fire.png,Dwarvenbolt.png,0.74
+Exploding Dwarven Bolt of Ice,Bolt,Uncommon,Material in name: Dwarven,5 Uncommon/Exploding_Dwarven_Bolt_of_Ice.png,Dwarvenbolt.png,0.74
+Exploding Dwarven Bolt of Shock,Bolt,Uncommon,Material in name: Dwarven,5 Uncommon/Exploding_Dwarven_Bolt_of_Shock.png,Dwarvenbolt.png,0.74
+Exploding Steel Bolt of Fire,Bolt,Common,Material in name: Steel,6 Common/Exploding_Steel_Bolt_of_Fire.png,Steel_Bolt.png,0.75
+Exploding Steel Bolt of Ice,Bolt,Common,Material in name: Steel,6 Common/Exploding_Steel_Bolt_of_Ice.png,Steel_Bolt.png,0.75
+Exploding Steel Bolt of Shock,Bolt,Common,Material in name: Steel,6 Common/Exploding_Steel_Bolt_of_Shock.png,Steel_Bolt.png,0.75
+Steel Bolt,Bolt,Common,Material in name: Steel,6 Common/Steel_Bolt.png,Steel_Bolt.png,0.75
