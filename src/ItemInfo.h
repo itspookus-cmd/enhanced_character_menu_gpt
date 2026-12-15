@@ -15,7 +15,7 @@
 //        Uncommon   imperial, steel, leather, Ancient Nord
 //        Common     iron, hide, fur, studded; and, not in the guide, wood and forsworn
 //      clothing and jewellery have no material
-//   4. the icon pack's tier for the item's name (index.csv), for clothing, jewellery, staves and named items
+//   4. named fallbacks in rarity.csv, for clothing, jewellery, staves and named items
 //   5. Unclassified: a neutral frame, kept apart from Common
 // Spells and shouts keep their own scale (by skill level; shouts Mythic). Enchantment never raises rarity.
 //

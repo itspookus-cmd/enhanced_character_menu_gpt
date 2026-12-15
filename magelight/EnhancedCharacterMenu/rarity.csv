@@ -1,10 +1,6 @@
-# Hand-picked rarities, checked before an item's material. From the owner's rarity guide
-# (docs/Skyrim-Rarity-Guide.txt in the source repo):
-#   "Reserve Mythic for exceptional artifacts such as Dawnbreaker, Ebony Mail and the Staff of Magnus."
-#   "Classify Chillrend as Legendary even though ordinary glass gear is Epic."
-# One item per line: its name as the game gives the base item, a comma, then Mythic, Legendary, Epic,
-# Rare, Uncommon, Common or Unclassified. A custom name given in game doesn't count: the base item's
-# name is the one looked up. Lines starting with # are notes. Changes show the next time the inventory opens.
+# Edit here for both named overrides and fallback tiers. Use F7 > Look for new pictures to reload.
+# Ordinary rows take precedence over material. A leading ? means only when no material matched.
+# forms.csv maps plugin/local IDs to these names even on translated installations.
 name,rarity
 Dawnbreaker,Mythic
 Ebony Blade,Mythic
@@ -22,3 +18,418 @@ Masque of Clavicus Vile,Mythic
 Ring of Hircine,Mythic
 Ring of Namira,Mythic
 Chillrend,Legendary
+# Fallbacks for gear without a recognized material or artifact keyword
+?Adept Hood,Uncommon
+?Adept Robes,Uncommon
+?Aegisbane,Common
+?Alessandra's Dagger,Common
+?Amren's Family Sword,Common
+?Amulet of Akatosh,Rare
+?Amulet of Arkay,Rare
+?Amulet of Articulation,Rare
+?Amulet of Dibella,Rare
+?Amulet of Julianos,Rare
+?Amulet of Kynareth,Rare
+?Amulet of Mara,Rare
+?Amulet of Stendarr,Rare
+?Amulet of Talos,Rare
+?Amulet of the Elder Council,Rare
+?Amulet of Zenithar,Rare
+?Ancient Helmet of the Unburned,Uncommon
+?Ancient Shrouded Armor,Legendary
+?Ancient Shrouded Boots,Legendary
+?Ancient Shrouded Cowl,Legendary
+?Ancient Shrouded Gloves,Legendary
+?Andurs' Amulet of Arkay,Rare
+?Angi's Bow,Common
+?Apprentice Hood,Uncommon
+?Apprentice Robes,Uncommon
+?Archmage's Robes,Mythic
+?Armor of the Old Gods,Epic
+?Asgeir's Wedding Band,Rare
+?Axe of Eastmarch,Rare
+?Axe of Whiterun,Rare
+?Balgruuf's Greatsword,Common
+?Balgruuf's War Axe,Common
+?Black Hood,Uncommon
+?Black Mage Robes,Uncommon
+?Black Robes,Uncommon
+?Blacksmith's Apron,Uncommon
+?Blade of Falkreath,Rare
+?Blade of Hjaalmarch,Rare
+?Blade of Sacrifice,Epic
+?Blade of the Pale,Rare
+?Blade of the Reach,Rare
+?Blade of Winterhold,Rare
+?Blade of Woe,Mythic
+?Blades Armor,Epic
+?Blades Boots,Epic
+?Blades Gauntlets,Epic
+?Blades Helmet,Epic
+?Blades Shield,Epic
+?Blades Sword,Rare
+?Bloodthorn,Common
+?Blue Robes,Uncommon
+?Bolar's Oathblade,Mythic
+?Bond of Matrimony,Rare
+?Boots,Uncommon
+?Boots of the Old Gods,Epic
+?Borvir's Dagger,Uncommon
+?Bound Battleaxe,Epic
+?Bound Bow,Epic
+?Bound Sword,Epic
+?Bow of the Hunt,Common
+?Broken Staff,Common
+?Calcelmo's Ring,Rare
+?Ceremonial Axe,Common
+?Ceremonial Sword,Common
+?Charmed Necklace,Rare
+?Cicero's Boots,Uncommon
+?Cicero's Clothes,Uncommon
+?Cicero's Gloves,Uncommon
+?Cicero's Hat,Uncommon
+?Circlet,Rare
+?Clothes,Uncommon
+?College Boots,Uncommon
+?College Robes,Uncommon
+?Copper and Moonstone Circlet,Rare
+?Copper and Onyx Circlet,Uncommon
+?Copper and Ruby Circlet,Rare
+?Copper and Sapphire Circlet,Rare
+?Cursed Ring of Hircine,Mythic
+?Diadem of the Savant,Mythic
+?Dragon Priest Dagger,Common
+?Dragon Priest Staff,Epic
+?Dragon Priest Staff of Wall of Fire,Epic
+?Dragonbane,Mythic
+?Drainblood Battleaxe,Common
+?Drainheart Sword,Common
+?Drainspell Bow,Common
+?Dravin's Bow,Common
+?Eastmarch Guard Helmet,Common
+?Eduj,Common
+?Emperor's Robes,Uncommon
+?Enchanted Ring,Rare
+?Execution Hood,Uncommon
+?Executioner's Axe,Rare
+?Expert Robes,Uncommon
+?Eye of Melka,Epic
+?Falkreath Guard's Armor,Common
+?Falkreath Guard's Helmet,Common
+?Falkreath Guard's Shield,Common
+?Farm Clothes,Uncommon
+?Fine Armguards,Uncommon
+?Fine Boots,Uncommon
+?Fine Clothes,Uncommon
+?Fine Shoes,Uncommon
+?Firiniel's End,Mythic
+?Fjola's Wedding Band,Rare
+?Fjotli's Silver Locket,Rare
+?Focusing Gloves,Uncommon
+?Footwraps,Uncommon
+?Fork,Common
+?Froki's Bow,Common
+?Gadnor's Staff of Charming,Epic
+?Gauldur Amulet,Mythic
+?Gauldur Amulet Fragment,Mythic
+?Gauldur Amulet Fragment (Folgunthur),Mythic
+?Gauldur Amulet Fragment (Geirmund's Hall),Mythic
+?Gauldur Amulet Fragment (Saarthal),Mythic
+?Gauldur Blackblade,Mythic
+?Gauldur Blackbow,Mythic
+?Gauntlets of the Old Gods,Epic
+?General Tullius' Armor,Epic
+?General Tullius's Armor,Epic
+?Ghorbash's Ancestral Axe,Common
+?Ghostblade,Mythic
+?Gloves,Uncommon
+?Gloves of the Pugilist,Uncommon
+?Gold and Diamond Necklace,Rare
+?Gold and Emerald Necklace,Uncommon
+?Gold and Ruby Circlet,Uncommon
+?Gold and Ruby Necklace,Rare
+?Gold Diamond Necklace,Uncommon
+?Gold Diamond Ring,Uncommon
+?Gold Emerald Ring,Uncommon
+?Gold Jeweled Necklace,Uncommon
+?Gold Necklace,Uncommon
+?Gold Ring,Uncommon
+?Gold Ruby Necklace,Uncommon
+?Gold Ruby Ring,Uncommon
+?Gold Sapphire Ring,Uncommon
+?Grand Staff of Charming,Uncommon
+?Grand Staff of Repulsion,Uncommon
+?Grand Staff of Turning,Uncommon
+?Grimsever,Rare
+?Guild Master's Armor,Epic
+?Guild Master's Boots,Epic
+?Guild Master's Gloves,Epic
+?Guild Master's Hood,Epic
+?Halldir's Staff,Epic
+?Headsman's Axe,Common
+?Helm of Winterhold,Rare
+?Helm of Yngol,Mythic
+?Helmet of the Old Gods,Epic
+?Hevnoraak,Mythic
+?Hevnoraak's Staff,Epic
+?Hjaalmarch Guard's Armor,Common
+?Hjaalmarch Guard's Helmet,Common
+?Hjaalmarch Guard's Shield,Common
+?Hjalti's Sword,Common
+?Hood,Uncommon
+?Hooded Black Mage Robes,Uncommon
+?Hooded Black Robes,Uncommon
+?Hooded Blue Robes,Uncommon
+?Hooded Monk Robes,Uncommon
+?Hooded Necromancer Robes,Uncommon
+?Hooded Thalmor Robes,Uncommon
+?Hrolfdir's Shield,Uncommon
+?Hunting Bow,Common
+?Ilas-Tei's Ring,Rare
+?Illusory War Axe,Common
+?Ironhand Gauntlets,Uncommon
+?Jade and Emerald Circlet,Rare
+?Jade and Sapphire Circlet,Uncommon
+?Jagged Crown,Mythic
+?Jester's Boots,Uncommon
+?Jester's Clothes,Uncommon
+?Jester's Gloves,Uncommon
+?Jester's Hat,Uncommon
+?Jeweled Amulet,Rare
+?Kahvozein's Fang,Mythic
+?Karliah's Bow,Common
+?Keening,Mythic
+?Knife,Common
+?Konahrik,Mythic
+?Krosis,Mythic
+?Kyne's Token,Mythic
+?Linwe's Armor,Epic
+?Linwe's Boots,Epic
+?Linwe's Gloves,Epic
+?Linwe's Hood,Epic
+?Long Bow,Common
+?Madesi's Silver Ring,Rare
+?Mage Hood,Uncommon
+?Mage's Circlet,Rare
+?Magic Gloves,Uncommon
+?Mantled College Robes,Uncommon
+?Markarth Guard's Armor,Common
+?Markarth Guard's Helmet,Common
+?Markarth Guard's Shield,Common
+?Master Robes,Uncommon
+?Miner's Clothes,Uncommon
+?Minor Staff of Turning,Uncommon
+?Monk Robes,Uncommon
+?Moon Amulet,Rare
+?Morokei,Mythic
+?Movarth's Boots,Uncommon
+?Muiri's Ring,Rare
+?Mystic Tuning Gloves,Uncommon
+?Nahkriin,Mythic
+?Necklace,Rare
+?Necromancer Amulet,Mythic
+?Necromancer Robes,Uncommon
+?Nettlebane,Epic
+?Nightingale Armor,Mythic
+?Nightingale Blade,Mythic
+?Nightingale Boots,Mythic
+?Nightingale Bow,Mythic
+?Nightingale Gloves,Mythic
+?Nightingale Hood,Mythic
+?Nightweaver's Band,Rare
+?Noble Clothes,Uncommon
+?Nord Hero Battle Axe,Rare
+?Nord Hero Bow,Rare
+?Nord Hero Greatsword,Rare
+?Nord Hero Sword,Rare
+?Nord Hero War Axe,Rare
+?Noster's Helmet,Uncommon
+?Notched Pickaxe,Epic
+?Novice Hood,Uncommon
+?Novice Robes,Uncommon
+?Ogmund's Amulet of Talos,Rare
+?Okin,Common
+?Otar,Mythic
+?Pale Guard's Armor,Common
+?Pale Guard's Helmet,Common
+?Pale Guard's Shield,Common
+?Party Boots,Uncommon
+?Party Clothes,Uncommon
+?Penitus Oculatus Armor,Rare
+?Penitus Oculatus Boots,Rare
+?Penitus Oculatus Bracers,Rare
+?Penitus Oculatus Helmet,Rare
+?Phantom Sword,Epic
+?Pickaxe,Common
+?Poacher's Axe,Common
+?Practice Arrow,Common
+?Predator's Grace,Uncommon
+?Prisoner's Cuffs,Uncommon
+?Queen Freydis's Sword,Common
+?Raerek's Inscribed Amulet of Talos,Rare
+?Ragged Robes,Uncommon
+?Ragged Trousers,Uncommon
+?Rahgot,Mythic
+?Red Eagle's Bane,Mythic
+?Red Eagle's Fury,Mythic
+?Reyda's Necklace,Rare
+?Riften Guard's Armor,Common
+?Riften Guard's Helmet,Common
+?Riften Guard's Shield,Common
+?Ring,Rare
+?Ring of Pure Mixtures,Rare
+?Robes,Uncommon
+?Robes of the Greybeards,Uncommon
+?Roggi's Ancestral Shield,Uncommon
+?Roughspun Tunic,Uncommon
+?Rundi's Dagger,Common
+?Rusty Arrow,Common
+?Rusty Mace,Uncommon
+?Saarthal Amulet,Rare
+?Savos Aren's Amulet,Rare
+?Scimitar,Common
+?Shagrol's Warhammer,Uncommon
+?Shahvee's Amulet of Zenithar,Rare
+?Shield of Solitude,Mythic
+?Shield of Ysgramor,Mythic
+?Shiv,Common
+?Shoes,Uncommon
+?Shrouded Armor,Epic
+?Shrouded Boots,Epic
+?Shrouded Cowl,Epic
+?Shrouded Cowl Maskless,Epic
+?Shrouded Gloves,Epic
+?Shrouded Hand Wraps,Epic
+?Shrouded Hood,Epic
+?Shrouded Robes,Epic
+?Shrouded Shoes,Epic
+?Silver Amethyst Ring,Uncommon
+?Silver and Emerald Necklace,Uncommon
+?Silver and Garnet Necklace,Rare
+?Silver and Moonstone Circlet,Uncommon
+?Silver and Sapphire Circlet,Rare
+?Silver and Sapphire Necklace,Rare
+?Silver Emerald Necklace,Uncommon
+?Silver Garnet Necklace,Uncommon
+?Silver Garnet Ring,Uncommon
+?Silver Jeweled Necklace,Uncommon
+?Silver Necklace,Uncommon
+?Silver Ring,Uncommon
+?Silver Sapphire Necklace,Uncommon
+?Silver Sapphire Ring,Rare
+?Silver-Blood Family Ring,Rare
+?Silver-Blood Ring,Rare
+?Solitude Guard's Armor,Common
+?Solitude Guard's Helmet,Common
+?Solitude Guard's Shield,Common
+?Spider Control Rod,Epic
+?Staff of Arcane Authority,Epic
+?Staff of Banishing,Uncommon
+?Staff of Calm,Uncommon
+?Staff of Chain Lightning,Uncommon
+?Staff of Courage,Uncommon
+?Staff of Dread Zombies,Uncommon
+?Staff of Expulsion,Uncommon
+?Staff of Fear,Uncommon
+?Staff of Fireball,Uncommon
+?Staff of Fireballs,Uncommon
+?Staff of Firebolts,Uncommon
+?Staff of Flames,Uncommon
+?Staff of Frenzy,Uncommon
+?Staff of Frostbite,Uncommon
+?Staff of Fury,Uncommon
+?Staff of Hag's Wrath,Epic
+?Staff of Ice Spikes,Uncommon
+?Staff of Ice Storms,Uncommon
+?Staff of Icy Spear,Uncommon
+?Staff of Incineration,Uncommon
+?Staff of Inspiration,Uncommon
+?Staff of Jyrik Gauldurson,Epic
+?Staff of Lightning Bolts,Uncommon
+?Staff of Magelight,Uncommon
+?Staff of Mending,Uncommon
+?Staff of Paralysis,Uncommon
+?Staff of Reanimation,Uncommon
+?Staff of Repulsion,Uncommon
+?Staff of Revenants,Uncommon
+?Staff of Soul Trapping,Uncommon
+?Staff of Soul Traps,Epic
+?Staff of Sparks,Uncommon
+?Staff of Tandil,Epic
+?Staff of the Familiar,Uncommon
+?Staff of the Flame Atronach,Uncommon
+?Staff of the Flame Wall,Uncommon
+?Staff of the Frost Atronach,Uncommon
+?Staff of the Frost Wall,Uncommon
+?Staff of the Healing Hand,Uncommon
+?Staff of the Storm Atronach,Uncommon
+?Staff of the Storm Wall,Uncommon
+?Staff of Thunderbolts,Uncommon
+?Staff of Turning,Uncommon
+?Staff of Vanquishment,Uncommon
+?Staff of Zombies,Uncommon
+?Stormcloak Cuirass,Common
+?Stormcloak Helmet,Common
+?Stormcloak Officer Armor,Rare
+?Stormcloak Officer Boots,Rare
+?Stormcloak Officer Bracers,Rare
+?Stormcloak Officer Helmet,Rare
+?Stormcloak Officer's Helmet,Rare
+?Strange Amulet,Rare
+?Targe of the Blooded,Mythic
+?Tavern Clothes,Uncommon
+?Thalmor Boots,Uncommon
+?Thalmor Gloves,Uncommon
+?Thalmor Hood,Uncommon
+?Thalmor Robes,Uncommon
+?The Blade of Haafingar,Rare
+?The Blade of the Rift,Rare
+?The Bond of Matrimony,Rare
+?The Forgemaster's Fingers,Uncommon
+?The Gauldur Amulet,Mythic
+?The Jagged Crown,Mythic
+?The Longhammer,Uncommon
+?The Pale Blade,Mythic
+?The Rueful Axe,Mythic
+?The Woodsman's Friend,Common
+?Thieves Guild Armor,Rare
+?Thieves Guild Armor (Improved),Epic
+?Thieves Guild Boots,Rare
+?Thieves Guild Boots (Improved),Epic
+?Thieves Guild Gloves,Rare
+?Thieves Guild Gloves (Improved),Epic
+?Thieves Guild Hood,Rare
+?Thieves Guild Hood (Improved),Epic
+?Trollsbane,Common
+?Tsun's Battleaxe,Common
+?Tumblerbane Gloves,Uncommon
+?Ulfric's War Axe,Common
+?Vaermina Robes,Uncommon
+?Valdr's Lucky Dagger,Common
+?Vilkas's Sword,Common
+?Viola's Gold Ring,Rare
+?Vittoria's Wedding Band,Rare
+?Vokun,Mythic
+?Volsung,Mythic
+?Wedding Dress,Uncommon
+?Wedding Ring,Rare
+?Whiterun Guard's Armor,Common
+?Whiterun Guard's Helmet,Common
+?Whiterun Guard's Shield,Common
+?Windhelm Guard's Shield,Common
+?Windshear,Mythic
+?Winterhold Guard's Armor,Common
+?Winterhold Guard's Helmet,Common
+?Winterhold Guard's Shield,Common
+?Wolf Armor,Rare
+?Wolf Boots,Rare
+?Wolf Gauntlets,Rare
+?Wolf Helmet,Rare
+?Woodcutter's Axe,Common
+?Wooden Mask,Mythic
+?Worn Shrouded Armor,Uncommon
+?Worn Shrouded Boots,Uncommon
+?Worn Shrouded Cowl,Uncommon
+?Worn Shrouded Gloves,Uncommon
+?Wuuthrad,Mythic
+?Yisra's Necklace,Rare

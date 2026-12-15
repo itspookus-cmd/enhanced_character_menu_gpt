@@ -15,7 +15,6 @@ namespace ECM::IconPack
 		struct File
 		{
 			std::string path;  // from the mod's folder, with '/'
-			int         tier = -1;
 		};
 
 		std::mutex                            g_lock;
@@ -23,6 +22,7 @@ namespace ECM::IconPack
 		std::unordered_map<std::string, File> g_byName;  // the file name's letters and digits, lower case
 		std::unordered_map<std::string, File> g_byIndex;  // an index.csv's item names, the same way
 		std::size_t                           g_count = 0;
+		std::unordered_map<std::string, std::string> g_aliases;
 
 		std::string Lower(std::string a_text)
 		{
@@ -53,21 +53,6 @@ namespace ECM::IconPack
 			return std::string(reinterpret_cast<const char*>(text.data()), text.size());
 		}
 
-		// "Mythic"... "Common" in an index to ItemInfo::Tier, else -1
-		int TierOfName(std::string_view a_name)
-		{
-			const auto lower = Lower(std::string{ a_name });
-			using T          = ItemInfo::Tier;
-			const std::array<std::pair<std::string_view, T>, 6> names{ { { "mythic", T::kMythic }, { "legendary", T::kLegendary },
-				{ "epic", T::kEpic }, { "rare", T::kRare }, { "uncommon", T::kUncommon }, { "common", T::kCommon } } };
-			for (const auto& [name, tier] : names) {
-				if (lower == name) {
-					return std::to_underlying(tier);
-				}
-			}
-			return -1;
-		}
-
 		// one CSV line's fields; quotes may hold commas, and "" is a quote
 		std::vector<std::string> Fields(std::string_view a_line)
 		{
@@ -95,7 +80,7 @@ namespace ECM::IconPack
 			return out;
 		}
 
-		// an index.csv: name,file,tier[,...] with a header line. file is from the index's own folder
+		// an index.csv: name,file[,...] with a header line. file is from the index's own folder
 		void ReadIndex(const std::filesystem::path& a_index, const std::filesystem::path& a_root,
 			std::unordered_map<std::string, File>& a_out)
 		{
@@ -125,7 +110,7 @@ namespace ECM::IconPack
 				}
 				auto relative = Utf8(std::filesystem::relative(file, a_root, ec));
 				std::ranges::replace(relative, '\\', '/');
-				if (a_out.try_emplace(Key(fields[0]), File{ relative, fields.size() > 2 ? TierOfName(fields[2]) : -1 }).second) {
+				if (a_out.try_emplace(Key(fields[0]), File{ relative }).second) {
 					++added;
 				}
 			}
@@ -182,6 +167,16 @@ namespace ECM::IconPack
 		std::size_t                           count = 0;
 		const std::filesystem::path           root  = std::filesystem::path(ROOT);
 		const std::filesystem::path           icons = root / "icons";
+		std::unordered_map<std::string, std::string> aliases;
+		std::ifstream forms(root / "forms.csv");
+		std::string row;
+		std::getline(forms, row);
+		while (std::getline(forms, row)) {
+			const auto fields = Fields(row);
+			if (fields.size() == 2 && !fields[0].empty() && !fields[1].empty()) {
+				aliases[Lower("icons/" + fields[0])] = fields[1];
+			}
+		}
 		std::error_code                       ec;
 		for (auto it = std::filesystem::recursive_directory_iterator(icons, ec); !ec && it != std::filesystem::recursive_directory_iterator();
 			 it.increment(ec)) {
@@ -198,7 +193,7 @@ namespace ECM::IconPack
 			}
 			auto relative = Utf8(std::filesystem::relative(it->path(), root, ec));
 			std::ranges::replace(relative, '\\', '/');
-			const File file{ relative, -1 };
+			const File file{ relative };
 			byPath.try_emplace(Lower(relative.substr(0, relative.size() - ext.size())), file);
 			if (const auto name = Key(Utf8(it->path().stem())); !name.empty()) {
 				if (!byName.try_emplace(name, file).second) {
@@ -214,6 +209,7 @@ namespace ECM::IconPack
 		logger::info("[IconPack] {}: {} pictures, {} names in indexes", Utf8(icons), count, byIndex.size());
 		{
 			std::scoped_lock lock{ g_lock };
+			g_aliases = std::move(aliases);
 			g_byPath  = std::move(byPath);
 			g_byName  = std::move(byName);
 			g_byIndex = std::move(byIndex);
@@ -228,6 +224,16 @@ namespace ECM::IconPack
 		return stem.empty() ? std::string{} : stem + ".png";
 	}
 
+	std::string CanonicalName(RE::TESForm* form)
+	{
+		if (!form) return {};
+		const auto key = Lower(Stem(form));
+		std::scoped_lock lock{ g_lock };
+		if (const auto it = g_aliases.find(key); it != g_aliases.end()) return it->second;
+		const auto* name = form->GetName();
+		return name ? name : "";
+	}
+
 	Found Find(RE::TESForm* a_form)
 	{
 		Found found;
@@ -237,7 +243,6 @@ namespace ECM::IconPack
 		const auto use = [&](const std::optional<File>& a_file, const char* a_how) {
 			if (a_file) {
 				found.path = a_file->path;
-				found.tier = a_file->tier;
 				found.how  = a_how;
 				return true;
 			}
@@ -246,8 +251,8 @@ namespace ECM::IconPack
 		if (const auto stem = Stem(a_form); !stem.empty() && use(ByPath(stem), "form ID")) {
 			return found;
 		}
-		const char* name = a_form->GetName();
-		if (name && *name) {
+		const auto name = CanonicalName(a_form);
+		if (!name.empty()) {
 			if (use(ByName(name, true), "index") || use(ByName(name, false), "name")) {
 				return found;
 			}

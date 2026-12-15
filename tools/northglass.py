@@ -6,8 +6,7 @@ Usage: python3 -I northglass.py <unzipped Northglass folder> <output icons folde
 - Weapons from the earlier supplied pack: their flat tier-coloured background is taken out, so the mod's rarity
   colour can sit behind them as the frame design asks. Antialiased edges are un-mixed from the old background.
 - Every picture is scaled to <size> square, keeping its transparency (scaled premultiplied, so edges don't darken).
-- index.csv lists every item name the pack names, its picture, and the pack's tier for it (the mod uses that tier
-  only for items its rarity rules can't place by material, such as clothing and jewellery).
+- index.csv lists names and pictures. Rarity rules live separately in rarity.csv.
 """
 import csv
 import os
@@ -95,11 +94,11 @@ def main():
             os.makedirs(os.path.join(OUT, folder), exist_ok=True)
             scaled(art).save(os.path.join(OUT, rel), optimize=True)
             by_image[image] = rel
-        index.append((row["name"], by_image[image].replace(os.sep, "/"), row["tier"], row["category"], row["type"]))
+        index.append((row["name"], by_image[image].replace(os.sep, "/"), row["category"], row["type"]))
 
     with open(os.path.join(OUT, "index.csv"), "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["name", "file", "tier", "category", "type"])
+        w.writerow(["name", "file", "category", "type"])
         for line in sorted(index, key=lambda r: r[0].lower()):
             w.writerow(line)
     print(f"{len(by_image)} pictures for {len(index)} names in {OUT}")

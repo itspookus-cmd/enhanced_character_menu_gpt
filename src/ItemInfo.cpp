@@ -62,22 +62,11 @@ namespace ECM::ItemInfo
 
 		// ---- rarity: the owner's guide (docs/Skyrim-Rarity-Guide.txt)
 
-		// hand-picked exceptions, by the base item's name key (IconPack::NameKey). from rarity.csv; these if it's missing
+		// hand-picked exceptions, by the base item's name key (IconPack::NameKey). from rarity.csv
 		std::mutex                            g_rarityLock;
 		std::unordered_map<std::string, Tier> g_exceptions;
 
-		const std::vector<std::pair<std::string_view, Tier>>& BuiltInExceptions()
-		{
-			static const std::vector<std::pair<std::string_view, Tier>> list{
-				{ "Dawnbreaker", Tier::kMythic }, { "Ebony Blade", Tier::kMythic }, { "Mace of Molag Bal", Tier::kMythic },
-				{ "Mehrunes' Razor", Tier::kMythic }, { "Volendrung", Tier::kMythic }, { "Wabbajack", Tier::kMythic },
-				{ "Sanguine Rose", Tier::kMythic }, { "Skull of Corruption", Tier::kMythic }, { "Staff of Magnus", Tier::kMythic },
-				{ "Ebony Mail", Tier::kMythic }, { "Savior's Hide", Tier::kMythic }, { "Spellbreaker", Tier::kMythic },
-				{ "Masque of Clavicus Vile", Tier::kMythic }, { "Ring of Hircine", Tier::kMythic }, { "Ring of Namira", Tier::kMythic },
-				{ "Chillrend", Tier::kLegendary },
-			};
-			return list;
-		}
+		std::unordered_map<std::string, Tier> g_fallbacks;
 
 		std::optional<Tier> TierFromWord(std::string_view a_word)
 		{
@@ -170,7 +159,10 @@ namespace ECM::ItemInfo
 			}
 			const char* name = a_form->GetName();
 			for (const auto& rule : MATERIALS) {
-				if (HasKeywordLike(a_form, { rule.keyword }) || (name && NameHasWord(name, rule.word))) {
+				if (HasKeywordLike(a_form, { rule.keyword })) return rule.tier;
+			}
+			for (const auto& rule : MATERIALS) {
+				if (name && NameHasWord(name, rule.word)) {
 					return rule.tier;
 				}
 			}
@@ -403,7 +395,7 @@ namespace ECM::ItemInfo
 
 	void LoadRarityList()
 	{
-		std::unordered_map<std::string, Tier> exceptions;
+		std::unordered_map<std::string, Tier> exceptions, fallbacks;
 		const auto      path = std::filesystem::path(IconPack::ROOT) / "rarity.csv";
 		std::error_code ec;
 		std::ifstream   in(path, std::ios::binary);
@@ -435,17 +427,16 @@ namespace ECM::ItemInfo
 					}
 					continue;
 				}
-				exceptions[IconPack::NameKey(name)] = *tier;
+				if (name.starts_with('?')) fallbacks[IconPack::NameKey(name.substr(1))] = *tier;
+				else exceptions[IconPack::NameKey(name)] = *tier;
 			}
 			logger::info("[Rarity] rarity.csv: {} exceptions{}", exceptions.size(), skipped ? fmt::format(", {} lines skipped", skipped) : "");
 		} else {
-			for (const auto& [name, tier] : BuiltInExceptions()) {
-				exceptions[IconPack::NameKey(name)] = tier;
-			}
-			logger::info("[Rarity] no rarity.csv: {} built-in exceptions", exceptions.size());
+			logger::warn("[Rarity] Missing rarity.csv. Only keyword and material rules are active");
 		}
 		std::scoped_lock lock{ g_rarityLock };
 		g_exceptions = std::move(exceptions);
+		g_fallbacks = std::move(fallbacks);
 	}
 
 	Tier TierOf(RE::TESForm* a_form, RE::ExtraDataList* a_list)
@@ -461,9 +452,10 @@ namespace ECM::ItemInfo
 			return SpellTier(spell);
 		}
 		// 1. hand-picked, by the base item's name
-		if (const char* name = a_form->GetName(); name && *name) {
+		const auto key = IconPack::NameKey(IconPack::CanonicalName(a_form));
+		{
 			std::scoped_lock lock{ g_rarityLock };
-			if (const auto it = g_exceptions.find(IconPack::NameKey(name)); it != g_exceptions.end()) {
+			if (const auto it = g_exceptions.find(key); it != g_exceptions.end()) {
 				return it->second;
 			}
 		}
@@ -475,10 +467,8 @@ namespace ECM::ItemInfo
 		if (const auto tier = MaterialTier(a_form)) {
 			return *tier;
 		}
-		// 4. the icon pack's tier for the name
-		if (const auto found = IconPack::Find(a_form); found.tier >= 0 && found.tier <= std::to_underlying(Tier::kMythic)) {
-			return static_cast<Tier>(found.tier);
-		}
+		std::scoped_lock lock{ g_rarityLock };
+		if (const auto it = g_fallbacks.find(key); it != g_fallbacks.end()) return it->second;
 		return Tier::kUnclassified;
 	}
 
