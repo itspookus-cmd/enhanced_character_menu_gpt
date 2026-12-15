@@ -15,6 +15,7 @@
 #endif
 #include "Magelight/MagelightUI_API.h"
 
+#include <chrono>
 #include <filesystem>
 #include <sstream>
 
@@ -36,7 +37,15 @@ namespace ECM::Page
 		std::mutex  g_statusLock;
 		std::string g_host = "not looked for yet";
 		std::string g_lastError;
-		std::string g_lastState;  // main thread
+		std::string g_lastState;  // most recent layout and player header
+		std::shared_ptr<const Equipment::Snapshot> g_sent;
+		std::uint32_t g_session = 0;
+		bool g_rendered = false;
+		bool g_failed = false;
+		using Clock = std::chrono::steady_clock;
+		Clock::time_point g_deadline{};
+		Clock::time_point g_nextHeader{};
+		void RequestInput();
 
 		// Magelight's last error for us, never null
 		std::string LastError()
@@ -106,7 +115,7 @@ namespace ECM::Page
 				std::lround(av(RE::ActorValue::kCarryWeight)), player->GetGoldAmount());
 		}
 
-		std::string StateJson()
+		std::string StateJson(const std::shared_ptr<const Equipment::Snapshot>& snapshot)
 		{
 			using ItemInfo::Quote;
 			const auto& v = Settings::values;
@@ -116,13 +125,15 @@ namespace ECM::Page
 				offsets += fmt::format("{}[{:g},{:g}]", offsets.empty() ? "" : ",", offset.x, offset.y);
 			}
 			std::string json = fmt::format(
-				R"({{"layout":{{"boxSize":{:g},"boxGap":{:g},"leftX":{:g},"rightX":{:g},"columnY":{:g},"boxOpacity":{:g},)"
+				R"({{"session":{},"layout":{{"boxSize":{:g},"boxGap":{:g},"leftX":{:g},"rightX":{:g},"columnY":{:g},"boxOpacity":{:g},)"
 				R"("showLabels":{},"showCounts":{},"showIcons":{},"gridColumns":{},"gridRows":{},"cellScale":{:g},"rows":{},"offsets":[{}]}},)"
 				R"("player":{},"boxes":[)",
-				v.boxSize, v.boxGap, v.leftColumnX, v.rightColumnX, v.columnY, v.boxOpacity, v.showLabels, v.showCounts, v.showIcons,
+				g_session, v.boxSize, v.boxGap, v.leftColumnX, v.rightColumnX, v.columnY, v.boxOpacity, v.showLabels, v.showCounts, v.showIcons,
 				v.gridColumns, v.gridRows, v.gridCellScale, Equipment::ROWS, offsets, PlayerJson());
 
-			const auto snapshot = Equipment::Get();
+			if (g_sent == snapshot && g_lastState == json) return {};
+			g_sent = snapshot;
+			g_lastState = json;
 			for (std::size_t i = 0; i < Settings::BOX_COUNT; ++i) {
 				const auto& info  = Equipment::SLOTS[i];
 				const auto& state = (*snapshot)[i];
@@ -137,7 +148,7 @@ namespace ECM::Page
 				json += fmt::format(
 					R"({}{{"box":{},"label":{},"left":{},"row":{},"spare":{},"available":{},"note":{},"name":{},"formID":{},"listIndex":{},)"
 					R"("count":{},"tier":{},"quality":{},"enchanted":{},"icon":{},"items":[{}]}})",
-					i ? "," : "", i, Quote(info.label), info.leftColumn, info.row, Equipment::IsSpare(info.slot), state.available,
+					i ? "," : "", i, Quote(info.label), info.leftColumn, info.row, false, state.available,
 					Quote(state.note), Quote(state.name), state.formID, state.listIndex, state.count, state.tier, state.quality, state.enchanted,
 					Quote(state.icon), items);
 			}
@@ -179,16 +190,25 @@ namespace ECM::Page
 				screen->Update(nullptr, 0.0f);
 				return;
 			}
+			if (verb == "rendered") {
+				std::uint32_t session = 0;
+				if (in >> session && session == g_session && IsOpen() && !g_failed && !g_rendered) {
+					g_rendered = true;
+					if (!g_uiMode.load()) RequestInput();
+				}
+				return;
+			}
+			if (verb != "ready" && verb != "card" && !Ready()) return;
 			logger::info("[Page] {}", a_command);
 
 			if (verb == "equip" || verb == "unequip" || verb == "favorite") {
 				std::size_t  box    = 0;
 				RE::FormID   formID = 0;
 				std::int32_t list   = -1;
-				in >> box >> formID >> list;
+				if (!(in >> box >> formID >> list)) return;
 				const auto snapshot  = Equipment::Get();
 				const auto candidate = FindCandidate(*snapshot, box, formID, list);
-				if (!candidate) {
+				if (!candidate || (verb == "unequip" && !candidate->equipped)) {
 					SetError(fmt::format("{}: no {:08X} (copy {}) for box {} any more", verb, formID, list, box));
 					return;
 				}
@@ -208,9 +228,10 @@ namespace ECM::Page
 						}
 					}
 				}
+				if (list >= 0 && name.empty()) return;
 				if (name.empty()) {
 					if (auto* form = RE::TESForm::LookupByID(formID)) {
-						name = form->GetName();
+						if (const auto* base = form->GetName()) name = base;
 					}
 				}
 				Send("ecm_card", ItemInfo::CardJson(formID, list, name));
@@ -286,6 +307,8 @@ namespace ECM::Page
 				logger::info("[Page] page ready");
 				break;
 			case ML::Event::ViewLoadFailed:
+				g_domReady = false;
+				g_failed = true;
 				SetError(fmt::format("the page didn't load: {}", a_event->detail ? a_event->detail : "?"));
 				break;
 			case ML::Event::UIModeEntered:
@@ -293,6 +316,7 @@ namespace ECM::Page
 				logger::info("[Page] has the mouse and keys");
 				break;
 			case ML::Event::UIModeRefused:
+				g_failed = true;
 				g_uiMode = false;
 				SetError(fmt::format("Magelight didn't give the page the mouse: {}", a_event->detail ? a_event->detail : "?"));
 				break;
@@ -316,6 +340,7 @@ namespace ECM::Page
 				}
 				break;
 			case ML::Event::RenderDead:
+				g_failed = true;
 				SetError("Magelight turned its overlay off for this session (see Magelight.log)");
 				break;
 			default:
@@ -377,6 +402,8 @@ namespace ECM::Page
 		}
 		if (g_api->RegisterJSListenerEx(g_view, "ecm_send", &OnPageMessage, nullptr) != ML::Result::Ok) {
 			SetError(fmt::format("couldn't listen to the page: {}", LastError()));
+			g_view = 0;
+			return;
 		}
 		logger::info("[Page] view made for {}", path);
 	}
@@ -396,9 +423,23 @@ namespace ECM::Page
 		if (!Available() || g_open.exchange(true)) {
 			return;
 		}
+		++g_session;
+		g_rendered = false;
+		g_failed = false;
+		g_deadline = Clock::now() + std::chrono::seconds(5);
 		g_lastState.clear();
-		Tick();  // the page has its state before it shows
+		g_sent.reset();
 		g_api->ShowView(g_view, true);
+	}
+
+	bool Ready()
+	{
+		return IsOpen() && g_rendered && g_uiMode.load() && !g_failed;
+	}
+
+	namespace {
+	void RequestInput()
+	{
 		std::uint32_t flags = ML::kUIModeFlagNone;
 		if (g_api->hostVersionNumber >= 10800) {
 			flags |= ML::kUIModeFlagPassPolledKeys;  // the toggle key and FLICK still read the keyboard
@@ -412,9 +453,12 @@ namespace ECM::Page
 		const auto result = g_api->RequestUIMode(g_view, flags);
 		logger::info("[Page] opened, UI mode asked for: {}", std::to_underlying(result));
 		if (result != ML::Result::Ok) {
+			g_failed = true;
 			SetError(fmt::format("Magelight didn't give the page the mouse ({}): {}", std::to_underlying(result), LastError()));
 		}
 	}
+
+	} // namespace
 
 	void Close()
 	{
@@ -429,6 +473,8 @@ namespace ECM::Page
 			g_releasing = true;
 			g_api->ReleaseUIMode(g_mod);
 		}
+		g_uiMode = false;
+		g_rendered = false;
 		g_api->ShowView(g_view, false);
 		logger::info("[Page] closed");
 	}
@@ -438,11 +484,16 @@ namespace ECM::Page
 		if (!Available() || !g_open.load()) {
 			return;
 		}
-		auto json = StateJson();
-		if (json != g_lastState) {
-			Send("ecm_state", json);
-			g_lastState = std::move(json);
+		const auto now = Clock::now();
+		if (g_failed || (!Ready() && now >= g_deadline)) {
+			if (!g_failed) SetError("Timed out waiting for the character screen or input");
+			Close();
+			return;
 		}
+		const auto snapshot = Equipment::Get();
+		if (snapshot == g_sent && !g_lastState.empty() && now < g_nextHeader) return;
+		g_nextHeader = now + std::chrono::milliseconds(100);
+		if (auto json = StateJson(snapshot); !json.empty()) Send("ecm_state", json);
 	}
 
 	Status GetStatus()

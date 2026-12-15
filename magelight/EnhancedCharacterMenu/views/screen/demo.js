@@ -62,9 +62,9 @@
 				spark, item(27, "Dwarven Shield", 2, N + "Armor/Shield/Dwarven_Shield.png", { quality: 2 }),
 				item(20, "Iron Dagger", 0, N + "Weapons/Dagger/Iron_Dagger.png"), item(21, "Torch", 6, "", { count: 3 }),
 			]),
-			box(3, "", true, 3, null, [], { spare: true, available: false }),
-			box(4, "", true, 4, null, [], { spare: true, available: false }),
-			box(5, "", true, 5, null, [], { spare: true, available: false }),
+			box(3, "Ammo", true, 3, null, [item(103, "Steel Arrow", 1, "", { count: 9 })]),
+			box(4, "Potions", true, 4, null, [item(104, "Potion of Healing", 6, "", { count: 8 })]),
+			box(5, "Food", true, 5, null, [item(105, "Apple", 6, "", { count: 7 })]),
 			box(6, "Head", false, 0, helm, [
 				helm, item(28, "Glass Helmet", 3, N + "Armor/Head/Glass_Helmet.png", { quality: 4 }),
 				item(23, "Iron Helmet", 0, N + "Armor/Head/Iron_Helmet.png", { quality: 6 }),

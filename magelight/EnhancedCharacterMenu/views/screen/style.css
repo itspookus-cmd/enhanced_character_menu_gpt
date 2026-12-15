@@ -5,13 +5,12 @@
 :root {
 	--s: 1px;
 	--box: 74;
-	/* rarity colours, from the owner's frame design (Rarity Frames/frame.css). the rarity guide proposes blue, purple and
-	   orange for Rare, Epic and Legendary instead: change --r2, --r3 and --r4 to try that */
+	/* Material rarity palette */
 	--r0: #9a9a9a;  /* Common */
 	--r1: #4fa35a;  /* Uncommon */
-	--r2: #24b9bc;  /* Rare */
-	--r3: #4a7fd1;  /* Epic */
-	--r4: #8e5bc9;  /* Legendary */
+	--r2: #4a7fd1;  /* Rare */
+	--r3: #8e5bc9;  /* Epic */
+	--r4: #e47b30;  /* Legendary */
 	--r5: #e5c04a;  /* Mythic */
 	--r6: #56606b;  /* Unclassified: neutral, apart from Common */
 	--inset: #1a1a29;  /* the frame's dark ring inside its white edge */

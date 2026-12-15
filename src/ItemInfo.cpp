@@ -1,6 +1,7 @@
 #include "ItemInfo.h"
 
 #include "IconPack.h"
+#include "Equipment.h"
 
 
 #include <cctype>
@@ -153,7 +154,7 @@ namespace ECM::ItemInfo
 		// weapons and armour have a material; clothing and jewellery don't
 		bool HasMaterial(RE::TESForm* a_form)
 		{
-			if (a_form->Is(RE::FormType::Weapon)) {
+			if (a_form->Is(RE::FormType::Weapon) || a_form->Is(RE::FormType::Ammo)) {
 				return true;
 			}
 			if (auto* armor = a_form->As<RE::TESObjectARMO>()) {
@@ -301,27 +302,6 @@ namespace ECM::ItemInfo
 			}
 		}
 
-		RE::ExtraDataList* ListAt(RE::TESForm* a_form, std::int32_t a_index)
-		{
-			auto* player  = RE::PlayerCharacter::GetSingleton();
-			auto* changes = player ? player->GetInventoryChanges() : nullptr;
-			if (!changes || !changes->entryList || a_index < 0) {
-				return nullptr;
-			}
-			for (auto* entry : *changes->entryList) {
-				if (!entry || entry->object != a_form || !entry->extraLists) {
-					continue;
-				}
-				std::int32_t i = 0;
-				for (auto* list : *entry->extraLists) {
-					if (i++ == a_index) {
-						return list;
-					}
-				}
-			}
-			return nullptr;
-		}
-
 		Card Build(RE::FormID a_formID, std::int32_t a_listIndex, const std::string& a_name)
 		{
 			Card card;
@@ -333,7 +313,7 @@ namespace ECM::ItemInfo
 			if (!form) {
 				return card;
 			}
-			auto* list      = ListAt(form, a_listIndex);
+			auto* list      = Equipment::ResolveCopy(form, a_listIndex);
 			card.tier       = TierOf(form, list);
 			card.quality    = QualityOf(form, list);
 			card.enchanted  = IsEnchanted(form, list);
@@ -369,13 +349,15 @@ namespace ECM::ItemInfo
 				}
 			}
 			if (form->Is(RE::FormType::Weapon) || form->Is(RE::FormType::Armor) || form->Is(RE::FormType::Light) ||
-				form->Is(RE::FormType::Ammo)) {
+				form->Is(RE::FormType::Ammo) || form->Is(RE::FormType::AlchemyItem)) {
 				card.stats.emplace_back("Weight", Number(form->GetWeight()));
 				card.stats.emplace_back("Value", std::to_string(form->GetGoldValue()));
 			}
 
 			if (auto* spell = form->As<RE::SpellItem>()) {
 				AddEffects(card, spell);
+			} else if (auto* potion = form->As<RE::AlchemyItem>()) {
+				AddEffects(card, potion);
 			} else if (auto* shout = form->As<RE::TESShout>()) {
 				for (const auto& word : shout->variations) {
 					if (word.word) {
@@ -583,6 +565,7 @@ namespace ECM::ItemInfo
 		if (a_form->Is(RE::FormType::Light)) {
 			return "Torch";
 		}
+		if (auto* potion = a_form->As<RE::AlchemyItem>()) return potion->IsFood() ? "Food" : "Potion";
 		if (auto* ammo = a_form->As<RE::TESAmmo>()) {
 			return ammo->IsBolt() ? "Bolt" : "Arrow";
 		}

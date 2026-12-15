@@ -31,6 +31,9 @@
 
 	// each slot's glyph: drawn for this mod, simple strokes
 	const GLYPHS = {
+		"Ammo": svg('<path d="M4 20 19 5M13 5l7-1-1 7-2-4zM5 15l4-4v4l4 0-4 4H5z"/>'),
+		"Potions": svg('<path d="M9 3h6M10 3v6a6.5 6.5 0 1 0 4 0V3M6 14q3-2 6 0t6 0"/>'),
+		"Food": svg('<path d="M3 12h18q-1 7-9 7t-9-7zM7 20h10M9 9c-4-3 2-3 0-6M15 9c-4-3 2-3 0-6"/>'),
 		"Power": svg('<path d="M12 2.5c1.6 4.4 6.5 6 6.5 11.3a6.5 6.5 0 0 1-13 0c0-3.4 2.4-5.4 3.4-8 .9 2.2 1.8 3.4 3.1 3.6.2-2.1-.2-4.6 0-6.9z"/>'),
 		"Right Hand": svg('<path d="M20 4 9.8 14.2M7.2 11.6l5.2 5.2M8.4 15.6 4 20"/><path d="M20 4l-.6 3.4L10.6 16"/>'),
 		"Left Hand": svg('<path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5 5.6 5.6 0 1 1-5.6-5.6 2.8 2.8 0 1 0 2.8 2.8"/>'),
@@ -185,7 +188,7 @@
 	// the box's own item, as the scan lists it (for its favourite mark)
 	function boxCandidate(box) {
 		if (!box.name) return null;
-		return box.items.find((it) => it.formID === box.formID && it.listIndex === box.listIndex) || box.items.find((it) => it.formID === box.formID) || null;
+		return box.items.find((it) => it.formID === box.formID && it.listIndex === box.listIndex) || null;
 	}
 
 	function equippedItem(box) {
@@ -386,6 +389,8 @@
 	}
 
 	function closeGrid() {
+		if (hovered && hovered.item) hovered = null;
+		overGrid = false;
 		openBox = -1;
 		grid.classList.add("hidden");
 		tiles.forEach((t) => t.tile.classList.remove("open"));
@@ -407,7 +412,7 @@
 	}
 
 	function itemHint(item) {
-		let hint = item.equipped ? (canUnequip(item) ? "Equipped. Right-click to take it off" : "Equipped") : "Click or E to equip";
+		let hint = [4, 5].includes(openBox) ? "Click or E to use one" : item.equipped ? (canUnequip(item) ? "Equipped. Right-click to take it off" : "Equipped") : "Click or E to equip";
 		if (item.count > 1) hint = `You have ${item.count}. ${hint}`;
 		return hint + (item.favorite ? ". A favourite (F)" : ". F to favourite");
 	}
@@ -661,6 +666,7 @@
 
 	window.addEventListener("keydown", (ev) => {
 		if (ev.repeat) return;
+		if (ev.repeat) return;
 		const key = ev.key.toLowerCase();
 		if (key === "tab") {
 			ev.preventDefault();
@@ -682,6 +688,8 @@
 			ev.preventDefault();
 			const dir = ev.deltaY < 0 ? -1 : 1;
 			if (overGrid && openBox >= 0) {
+				hovered = null;
+				if (!pinned) hideCard();
 				gridScroll += dir;
 				renderGrid();
 			} else {
@@ -718,12 +726,19 @@
 
 	// ---- from the plugin
 
+	let acknowledged = null;
 	function onState(text) {
 		try {
 			state = JSON.parse(text);
 		} catch (e) {
 			console.error("ecm_state isn't JSON", e);
 			return;
+		}
+		if (acknowledged !== state.session) {
+			pinned = false;
+			hovered = null;
+			if (tiles.length) closeGrid();
+			hideCard();
 		}
 		if (tiles.length !== state.boxes.length) buildBoxes();
 		cards.clear(); // an equip can change what a copy is
@@ -736,6 +751,14 @@
 		}
 		renderBoxes();
 		if (openBox >= 0) renderGrid();
+		if (acknowledged !== state.session) {
+			acknowledged = state.session;
+			if (ML) send("rendered " + state.session);
+		}
+		if (cardFor && !state.boxes[cardFor.box].items.some(it => it.formID === cardFor.formID && it.listIndex === cardFor.listIndex)) {
+			pinned = false;
+			hideCard();
+		}
 		if (cardFor) {
 			askCard(cardFor.formID, cardFor.listIndex);
 			renderCard();

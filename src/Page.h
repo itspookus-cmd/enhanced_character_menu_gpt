@@ -12,6 +12,7 @@
 // From the page (magelight.send('ecm_send', "<command> <args>")):
 //   frame                        once per animation frame, so the main-thread work runs while the page holds the input
 //   equip <box> <formID> <list>  / unequip <box> <formID> <list> / favorite <box> <formID> <list> (toggles it)
+//   rendered <session>          confirms first successful render before requesting input
 //   card <formID> <list>
 //   menu <map|skills|magic|journal|inventory|settings>   the header's tabs
 //   zoom <+1|-1>, close, ready
@@ -26,6 +27,7 @@ namespace ECM::Page
 	void Register();
 
 	[[nodiscard]] bool Available();  // Magelight is there and the view exists
+	[[nodiscard]] bool Ready();
 	[[nodiscard]] bool IsOpen();     // shown and asked for UI mode
 
 	// main thread

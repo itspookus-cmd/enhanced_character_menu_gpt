@@ -71,7 +71,8 @@ namespace ECM
 		loggedListMissing = false;
 		showing           = Settings::values.openOnCharacter;
 		inventoryOpen     = true;
-		IconPack::Rescan();  // new pictures show without a restart
+		static std::once_flag icons;
+		std::call_once(icons, IconPack::Rescan);
 		Equipment::RequestScan();
 		Equipment::Refresh();
 		rescanFrames = 0;
@@ -104,6 +105,7 @@ namespace ECM
 			return;
 		}
 		showing = !showing.load();
+		Equipment::RequestScan();
 		logger::info("Toggled to the {}", showing.load() ? "character screen" : "item list");
 	}
 
@@ -148,9 +150,15 @@ namespace ECM
 			--rescanFrames;
 			Equipment::RequestScan();
 		}
-		Equipment::Refresh();
-
-		const bool active = BoxesVisible();
+		if (BoxesVisible()) {
+			Equipment::Refresh();
+			if (!Page::IsOpen()) Page::Open();
+			Page::Tick();
+			if (!Page::IsOpen()) showing = false;
+		} else if (Page::IsOpen()) {
+			Page::Close();
+		}
+		const bool active = BoxesVisible() && Page::Ready();
 
 		// hidden every frame while showing, as a list can show itself again on a category change. shown once on the way back
 		if (active || listHidden) {
@@ -165,13 +173,6 @@ namespace ECM
 
 		CameraOverride::GetSingleton()->Tick(active && Settings::values.centreCamera, a_interval);
 
-		// the page shows with the character screen, and gets what changed
-		if (active && !Page::IsOpen()) {
-			Page::Open();
-		} else if (!active && Page::IsOpen()) {
-			Page::Close();
-		}
-		Page::Tick();
 	}
 
 	void CharacterScreen::SetListHidden(RE::InventoryMenu* a_menu, bool a_hidden)

@@ -9,9 +9,9 @@ namespace ECM::Equipment
 		kPower,
 		kRightHand,
 		kLeftHand,
-		kSpare1,  // the left column's last three boxes: empty and inert for now, their use not yet decided
-		kSpare2,
-		kSpare3,
+		kAmmo,
+		kPotions,
+		kFood,
 		kHead,
 		kChest,
 		kHands,
@@ -33,9 +33,9 @@ namespace ECM::Equipment
 		{ Slot::kPower,     "Power",      true,  0 },
 		{ Slot::kRightHand, "Right Hand", true,  1 },
 		{ Slot::kLeftHand,  "Left Hand",  true,  2 },
-		{ Slot::kSpare1,    "",           true,  3 },
-		{ Slot::kSpare2,    "",           true,  4 },
-		{ Slot::kSpare3,    "",           true,  5 },
+		{ Slot::kAmmo, "Ammo",           true,  3 },
+		{ Slot::kPotions, "Potions",           true,  4 },
+		{ Slot::kFood, "Food",           true,  5 },
 		{ Slot::kHead,      "Head",       false, 0 },
 		{ Slot::kChest,     "Chest",      false, 1 },
 		{ Slot::kHands,     "Hands",      false, 2 },
@@ -46,8 +46,8 @@ namespace ECM::Equipment
 
 	inline constexpr int ROWS = 6;
 
-	// a spare box shows as an empty square and does nothing
-	[[nodiscard]] constexpr bool IsSpare(Slot a_slot) { return a_slot == Slot::kSpare1 || a_slot == Slot::kSpare2 || a_slot == Slot::kSpare3; }
+	// The page sees only opaque, session-local copy tokens. -1 means the plain stack.
+	RE::ExtraDataList* ResolveCopy(RE::TESForm* a_form, std::int32_t a_token);
 
 	enum class Kind : std::uint8_t
 	{
@@ -59,10 +59,11 @@ namespace ECM::Equipment
 	// one thing that can go in a slot: an inventory stack (or one tempered/enchanted copy of it), a spell, a power or a shout
 	struct Candidate
 	{
+		bool operator==(const Candidate&) const = default;
 		RE::FormID   formID    = 0;
 		std::string  name;
 		std::int32_t count     = 1;
-		std::int32_t listIndex = -1;  // which of the inventory entry's extra lists, -1 for the plain stack
+		std::int32_t listIndex = -1;  // opaque copy token, -1 for the plain stack
 		Kind         kind      = Kind::kItem;
 		bool         equipped  = false;
 		std::string  icon;                // its picture's key (see Icons.h), empty for none
@@ -74,6 +75,7 @@ namespace ECM::Equipment
 
 	struct SlotState
 	{
+		bool operator==(const SlotState&) const = default;
 		std::string            name;               // what's equipped, empty for nothing
 		RE::FormID             formID    = 0;
 		std::string            icon;               // the equipped item's picture key (see Icons.h)

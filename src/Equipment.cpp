@@ -1,4 +1,6 @@
 #include "Equipment.h"
+#include <chrono>
+#include <unordered_map>
 
 #include "IconPack.h"
 #include "ItemInfo.h"
@@ -12,15 +14,34 @@ namespace ECM::Equipment
 	{
 		using BipedSlot = RE::BGSBipedObjectForm::BipedObjectSlot;
 
-		// how often the inventory is rescanned while the menu's open, in frames, besides after every equip
-		constexpr std::uint32_t RESCAN_FRAMES = 30;
+		using Clock = std::chrono::steady_clock;
+		Clock::time_point g_nextScan{};
+
+		// Never dereference a saved address. Match it only against live inventory lists.
+		struct Copy {
+			RE::FormID form;
+			RE::FormID owner;
+			std::uint16_t uid;
+			std::int32_t token;
+		};
+		using Copies = std::unordered_map<RE::ExtraDataList*, Copy>;
+		Copies g_copies;
+		std::int32_t g_token = 0;
+
+		std::int32_t Existing(RE::TESForm* form, RE::ExtraDataList* list)
+		{
+			const auto found = g_copies.find(list);
+			if (found == g_copies.end() || found->second.form != form->GetFormID()) return -1;
+			const auto* uid = list->GetByType<RE::ExtraUniqueID>();
+			const auto& copy = found->second;
+			return copy.owner == (uid ? uid->baseID : 0u) && copy.uid == (uid ? uid->uniqueID : 0) ? copy.token : -1;
+		}
 
 		std::mutex                      g_snapshotLock;
 		std::shared_ptr<const Snapshot> g_snapshot = std::make_shared<Snapshot>();
 
 		// main thread only
 		std::array<std::vector<Candidate>, Settings::BOX_COUNT> g_candidates;
-		std::uint32_t                                           g_framesSinceScan = 0;
 		std::atomic_bool                                        g_scanDue{ true };
 
 		std::mutex           g_requestLock;
@@ -76,6 +97,14 @@ namespace ECM::Equipment
 		// the boxes an inventory item can go in
 		std::vector<Slot> TargetsFor(RE::TESBoundObject* a_object)
 		{
+			if (const auto* ammo = a_object->As<RE::TESAmmo>()) {
+				if (!ammo->GetPlayable()) return {};
+				return { Slot::kAmmo };
+			}
+			if (const auto* potion = a_object->As<RE::AlchemyItem>()) {
+				if (potion->IsPoison()) return {};
+				return { potion->IsFood() ? Slot::kFood : Slot::kPotions };
+			}
 			if (const auto* armor = a_object->As<RE::TESObjectARMO>()) {
 				if (!armor->GetPlayable()) {
 					return {};
@@ -104,8 +133,10 @@ namespace ECM::Equipment
 
 		void AddInventory(RE::PlayerCharacter* a_player, std::array<std::vector<Candidate>, Settings::BOX_COUNT>& a_out)
 		{
+			Copies live;
 			auto inventory = a_player->GetInventory([](RE::TESBoundObject& a_object) {
-				return a_object.Is(RE::FormType::Armor) || a_object.Is(RE::FormType::Weapon) || a_object.Is(RE::FormType::Light);
+				return a_object.Is(RE::FormType::Armor) || a_object.Is(RE::FormType::Weapon) || a_object.Is(RE::FormType::Light) ||
+				       a_object.Is(RE::FormType::Ammo) || a_object.Is(RE::FormType::AlchemyItem);
 			});
 
 			for (auto& [object, data] : inventory) {
@@ -123,7 +154,8 @@ namespace ECM::Equipment
 					for (const Slot slot : targets) {
 						Candidate c = a_base;
 						switch (slot) {
-						case Slot::kRightHand: c.equipped = a_wornRight; break;
+						case Slot::kAmmo: c.equipped = object == a_player->GetCurrentAmmo(); break;
+					case Slot::kRightHand: c.equipped = a_wornRight; break;
 						case Slot::kLeftHand:  c.equipped = a_wornLeft || (a_wornRight && !object->Is(RE::FormType::Weapon)); break;
 						default:               c.equipped = a_wornRight || a_wornLeft; break;
 						}
@@ -133,7 +165,6 @@ namespace ECM::Equipment
 
 				// each extra list is a distinct copy: tempered, enchanted, renamed, or worn
 				std::int32_t listed = 0;
-				std::int32_t index  = 0;
 				if (entry->extraLists) {
 					for (auto* xList : *entry->extraLists) {
 						if (xList) {
@@ -143,7 +174,15 @@ namespace ECM::Equipment
 							Candidate c;
 							c.formID    = object->GetFormID();
 							c.count     = n;
-							c.listIndex = index;
+							auto token = Existing(object, xList);
+							if (token < 0) {
+								if (g_token == INT32_MAX) g_token = 0;
+								token = ++g_token;
+							}
+							const auto* uid = xList->GetByType<RE::ExtraUniqueID>();
+							live.emplace(xList, Copy{ c.formID, uid ? uid->baseID : 0u,
+								static_cast<std::uint16_t>(uid ? uid->uniqueID : 0), token });
+							c.listIndex = token;
 							c.icon      = icon;
 							c.tier      = std::to_underlying(ItemInfo::TierOf(object, xList));
 							c.quality   = static_cast<std::uint8_t>(ItemInfo::QualityOf(object, xList));
@@ -153,7 +192,6 @@ namespace ECM::Equipment
 							c.name      = name && *name ? name : BaseName(object);
 							add(c, xList->HasType<RE::ExtraWorn>(), xList->HasType<RE::ExtraWornLeft>());
 						}
-						++index;
 					}
 				}
 
@@ -169,6 +207,7 @@ namespace ECM::Equipment
 					add(c, false, false);
 				}
 			}
+			g_copies.swap(live);
 		}
 
 		class SpellCollector final : public RE::Actor::ForEachSpellVisitor
@@ -278,33 +317,6 @@ namespace ECM::Equipment
 			g_candidates = std::move(next);
 		}
 
-		// the extra list a candidate meant when it was scanned. the inventory may have changed since, so it's checked by name
-		RE::ExtraDataList* FindList(RE::PlayerCharacter* a_player, RE::TESBoundObject* a_object, const Candidate& a_candidate)
-		{
-			auto inventory = a_player->GetInventory([&](RE::TESBoundObject& a_obj) { return &a_obj == a_object; });
-			const auto it  = inventory.find(a_object);
-			if (it == inventory.end() || !it->second.second || !it->second.second->extraLists) {
-				return nullptr;
-			}
-
-			RE::ExtraDataList* byName = nullptr;
-			std::int32_t       index  = 0;
-			for (auto* xList : *it->second.second->extraLists) {
-				if (xList) {
-					const char* name    = xList->GetDisplayName(a_object);
-					const bool  matches = name && a_candidate.name == name;
-					if (index == a_candidate.listIndex && matches) {
-						return xList;
-					}
-					if (matches && !byName) {
-						byName = xList;
-					}
-				}
-				++index;
-			}
-			return byName;
-		}
-
 		// the live inventory entry for an object, and the copy (extra list) a candidate meant, for the favourite mark
 		std::pair<RE::InventoryEntryData*, RE::ExtraDataList*> LiveEntry(RE::PlayerCharacter* a_player, RE::TESBoundObject* a_object,
 			const Candidate& a_candidate)
@@ -320,22 +332,10 @@ namespace ECM::Equipment
 				if (a_candidate.listIndex < 0 || !entry->extraLists) {
 					return { entry, nullptr };
 				}
-				RE::ExtraDataList* byName = nullptr;
-				std::int32_t       index  = 0;
-				for (auto* xList : *entry->extraLists) {
-					if (xList) {
-						const char* name    = xList->GetDisplayName(a_object);
-						const bool  matches = name && a_candidate.name == name;
-						if (index == a_candidate.listIndex && matches) {
-							return { entry, xList };
-						}
-						if (matches && !byName) {
-							byName = xList;
-						}
-					}
-					++index;
+				for (auto* list : *entry->extraLists) {
+					if (list && Existing(a_object, list) == a_candidate.listIndex) return { entry, list };
 				}
-				return { entry, byName };
+				return { nullptr, nullptr };
 			}
 			return { nullptr, nullptr };
 		}
@@ -386,6 +386,18 @@ namespace ECM::Equipment
 				return;
 			}
 
+			// A plain stack may have disappeared while a different, enhanced copy remains.
+			if (a_request.candidate.kind == Kind::kItem && a_request.candidate.listIndex < 0) {
+				auto* obj = form->As<RE::TESBoundObject>();
+				auto inv = player->GetInventory([obj](RE::TESBoundObject& value) { return obj == &value; });
+				auto it = inv.find(obj);
+				if (it == inv.end() || !it->second.second) return;
+				auto remaining = it->second.first;
+				if (auto* lists = it->second.second->extraLists) {
+					for (auto* list : *lists) if (list) remaining -= std::max(1, list->GetCount());
+				}
+				if (remaining <= 0) return;
+			}
 			if (a_request.favorite) {
 				ToggleFavourite(player, form, a_request.candidate);
 				return;
@@ -420,7 +432,7 @@ namespace ECM::Equipment
 				if (auto* object = form->As<RE::TESBoundObject>()) {
 					RE::ExtraDataList* xList = nullptr;
 					if (a_request.candidate.listIndex >= 0) {
-						xList = FindList(player, object, a_request.candidate);
+						xList = ResolveCopy(object, a_request.candidate.listIndex);
 						if (!xList) {
 							logger::warn("[Equip] {} is no longer in the inventory as it was", a_request.candidate.name);
 							return;
@@ -433,10 +445,11 @@ namespace ECM::Equipment
 					}
 					// weapons go to the box's hand; armour, shields, two-handers and torches to their own slots
 					const RE::BGSEquipSlot* equipSlot = form->Is(RE::FormType::Weapon) && !IsTwoHanded(form) ? hand : nullptr;
+					const auto quantity = slot == Slot::kAmmo ? player->GetItemCount(object) : 1;
 					if (a_request.unequip) {
-						manager->UnequipObject(player, object, xList, 1, equipSlot);
+						manager->UnequipObject(player, object, xList, quantity, equipSlot);
 					} else {
-						manager->EquipObject(player, object, xList, 1, equipSlot);
+						manager->EquipObject(player, object, xList, quantity, equipSlot);
 					}
 				}
 				break;
@@ -444,6 +457,20 @@ namespace ECM::Equipment
 
 			logger::info("[Equip] {} {} ({:08X}) in {}", verb, a_request.candidate.name, a_request.candidate.formID, SLOTS[a_request.box].label);
 		}
+	}
+
+	RE::ExtraDataList* ResolveCopy(RE::TESForm* form, std::int32_t token)
+	{
+		auto* player = RE::PlayerCharacter::GetSingleton();
+		auto* changes = player ? player->GetInventoryChanges() : nullptr;
+		if (token < 0 || !changes || !changes->entryList) return nullptr;
+		for (auto* entry : *changes->entryList) {
+			if (!entry || entry->object != form || !entry->extraLists) continue;
+			for (auto* list : *entry->extraLists) {
+				if (list && Existing(form, list) == token) return list;
+			}
+		}
+		return nullptr;
 	}
 
 	void RequestScan()
@@ -458,10 +485,10 @@ namespace ECM::Equipment
 			return;
 		}
 
-		if (g_scanDue.exchange(false) || ++g_framesSinceScan >= RESCAN_FRAMES) {
-			g_framesSinceScan = 0;
-			Scan(player);
-		}
+		const auto now = Clock::now();
+		if (!g_scanDue.exchange(false) && now < g_nextScan) return;
+		g_nextScan = now + std::chrono::milliseconds(750);
+		Scan(player);
 
 		auto next = std::make_shared<Snapshot>();
 		auto at   = [&](Slot a_slot) -> SlotState& { return (*next)[Index(a_slot)]; };
@@ -502,15 +529,11 @@ namespace ECM::Equipment
 		fill(at(Slot::kAmulet), player->GetWornArmor(BipedSlot::kAmulet));
 		fill(at(Slot::kRing), player->GetWornArmor(BipedSlot::kRing));
 
-		for (const auto& info : SLOTS) {
-			if (IsSpare(info.slot)) {
-				at(info.slot).available = false;  // shown empty; nothing goes in them yet
-			}
-		}
+		fill(at(Slot::kAmmo), player->GetCurrentAmmo());
 
 		for (std::size_t i = 0; i < Settings::BOX_COUNT; ++i) {
 			auto& state      = (*next)[i];
-			state.candidates = g_candidates[i];
+			state.candidates = std::move(g_candidates[i]);
 			if (!state.formID) {
 				continue;
 			}
@@ -526,6 +549,7 @@ namespace ECM::Equipment
 			const auto equipped = std::ranges::find_if(state.candidates,
 				[&](const Candidate& a_c) { return a_c.equipped && a_c.formID == state.formID; });
 			if (equipped != state.candidates.end()) {
+				state.name      = equipped->name;
 				state.tier      = equipped->tier;
 				state.quality   = equipped->quality;
 				state.enchanted = equipped->enchanted;
@@ -538,7 +562,7 @@ namespace ECM::Equipment
 		}
 
 		std::scoped_lock lock{ g_snapshotLock };
-		g_snapshot = std::move(next);
+		if (*g_snapshot != *next) g_snapshot = std::move(next);
 	}
 
 	std::shared_ptr<const Snapshot> Get()

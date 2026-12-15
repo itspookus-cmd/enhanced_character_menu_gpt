@@ -109,7 +109,7 @@ namespace ECM::SettingsUI
 					Equipment::RequestScan();
 				});
 			}
-			FUCK::SetTooltip("Reads the icons folder again. It's also read each time the inventory opens.");
+			FUCK::SetTooltip("Reloads the icon folder and rarity rules without restarting.");
 			FUCK::SameLine();
 			static std::atomic_int listed{ -2 };
 			if (FUCK::Button("Write the icon list")) {
