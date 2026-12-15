@@ -1,4 +1,5 @@
 #include "Page.h"
+#include "MenuPolicy.h"
 
 #include "CameraOverride.h"
 #include "CharacterScreen.h"
@@ -195,6 +196,16 @@ namespace ECM::Page
 				if (in >> session && session == g_session && IsOpen() && !g_failed && !g_rendered) {
 					g_rendered = true;
 					if (!g_uiMode.load()) RequestInput();
+					if (g_failed) screen->RestoreInventory();
+				}
+				return;
+			}
+			if (verb == "failed") {
+				std::uint32_t session = 0;
+				if (in >> session && session == g_session && IsOpen()) {
+					g_failed = true;
+					SetError("The page failed to render the inventory");
+					screen->RestoreInventory();
 				}
 				return;
 			}
@@ -300,8 +311,14 @@ namespace ECM::Page
 				return;
 			}
 			switch (a_event->type) {
-			case ML::Event::ViewDomReady:
 			case ML::Event::ViewReloaded:
+				if (IsOpen()) {
+					++g_session;
+					g_rendered = false;
+					g_deadline = Clock::now() + std::chrono::seconds(5);
+				}
+				[[fallthrough]];
+			case ML::Event::ViewDomReady:
 				g_domReady  = true;
 				g_lastState.clear();
 				logger::info("[Page] page ready");
@@ -312,6 +329,11 @@ namespace ECM::Page
 				SetError(fmt::format("the page didn't load: {}", a_event->detail ? a_event->detail : "?"));
 				break;
 			case ML::Event::UIModeEntered:
+				g_releasing = false;
+				if (!IsOpen() || g_failed) {
+					g_api->ReleaseUIMode(g_mod);
+					break;
+				}
 				g_uiMode = true;
 				logger::info("[Page] has the mouse and keys");
 				break;
@@ -325,7 +347,7 @@ namespace ECM::Page
 				if (g_releasing.exchange(false)) {
 					break;  // ours
 				}
-				if (g_open.load()) {
+				if (g_open.load() && !g_failed) {
 					// Escape, or something else took the input: close the inventory as Escape would
 					logger::info("[Page] left UI mode (Escape?), closing the inventory");
 					g_open = false;
@@ -346,6 +368,7 @@ namespace ECM::Page
 			default:
 				break;
 			}
+			if (g_failed && IsOpen()) CharacterScreen::GetSingleton()->RestoreInventory();
 		}
 	}
 
@@ -434,30 +457,30 @@ namespace ECM::Page
 
 	bool Ready()
 	{
-		return IsOpen() && g_rendered && g_uiMode.load() && !g_failed;
+		return IsOpen() && Policy::ChooseDisplay(g_rendered, g_uiMode.load(), g_failed, false) == Policy::Display::Character;
 	}
 
-	namespace {
-	void RequestInput()
+	namespace
 	{
-		std::uint32_t flags = ML::kUIModeFlagNone;
-		if (g_api->hostVersionNumber >= 10800) {
-			flags |= ML::kUIModeFlagPassPolledKeys;  // the toggle key and FLICK still read the keyboard
+		void RequestInput()
+		{
+			std::uint32_t flags = ML::kUIModeFlagNone;
+			if (g_api->hostVersionNumber >= 10800) {
+				flags |= ML::kUIModeFlagPassPolledKeys;  // the toggle key and FLICK still read the keyboard
+			}
+			if (auto* player = RE::PlayerCharacter::GetSingleton()) {
+				// unverified which the game's own number is: compare with the item list's
+				const auto* avo = player->AsActorValueOwner();
+				logger::info("[Page] armour rating shown {:.1f} (damage resist {:.1f})", player->CalcArmorRating(),
+					avo ? avo->GetActorValue(RE::ActorValue::kDamageResist) : 0.0f);
+			}
+			const auto result = g_api->RequestUIMode(g_view, flags);
+			logger::info("[Page] opened, UI mode asked for: {}", std::to_underlying(result));
+			if (result != ML::Result::Ok) {
+				g_failed = true;
+				SetError(fmt::format("Magelight didn't give the page the mouse ({}): {}", std::to_underlying(result), LastError()));
+			}
 		}
-		if (auto* player = RE::PlayerCharacter::GetSingleton()) {
-			// unverified which the game's own number is: compare with the item list's
-			const auto* avo = player->AsActorValueOwner();
-			logger::info("[Page] armour rating shown {:.1f} (damage resist {:.1f})", player->CalcArmorRating(),
-				avo ? avo->GetActorValue(RE::ActorValue::kDamageResist) : 0.0f);
-		}
-		const auto result = g_api->RequestUIMode(g_view, flags);
-		logger::info("[Page] opened, UI mode asked for: {}", std::to_underlying(result));
-		if (result != ML::Result::Ok) {
-			g_failed = true;
-			SetError(fmt::format("Magelight didn't give the page the mouse ({}): {}", std::to_underlying(result), LastError()));
-		}
-	}
-
 	} // namespace
 
 	void Close()
@@ -485,7 +508,7 @@ namespace ECM::Page
 			return;
 		}
 		const auto now = Clock::now();
-		if (g_failed || (!Ready() && now >= g_deadline)) {
+		if (Policy::ChooseDisplay(g_rendered, g_uiMode.load(), g_failed, now >= g_deadline) == Policy::Display::Inventory) {
 			if (!g_failed) SetError("Timed out waiting for the character screen or input");
 			Close();
 			return;

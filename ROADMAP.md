@@ -1,5 +1,8 @@
 # Roadmap
 
+The current screen uses Magelight with six slots per side. See [README](README.md)
+for current controls and [QA](docs/QA.md) for verification. Earlier iterations below are historical.
+
 Built in iterations. Each one has to work in-game before the next starts.
 
 ## Iteration 1: the screen and the camera (done, merged)

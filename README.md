@@ -10,9 +10,9 @@ weight and gold. Six equipment boxes sit on each side:
 | Equipped power / shout | Head (helmet, hood, circlet) |
 | Right hand | Chest (cuirass, robes, clothing) |
 | Left hand | Hands (gauntlets, gloves) |
-| (spare, for later) | Feet (boots, shoes) |
-| (spare, for later) | Amulet (amulet, necklace) |
-| (spare, for later) | Ring |
+| Ammo | Feet (boots, shoes) |
+| Potions | Amulet (amulet, necklace) |
+| Food | Ring |
 
 Your armour rating, health, magicka and stamina sit beside the right column. Hover a box for
 everything that fits it; click to equip, right-click to take off, E to equip, F to favourite,
@@ -53,20 +53,25 @@ shows its card: name, rarity and quality in words, type, damage or armour as the
 ## Rarity
 
 From the owner's guide, `docs/Skyrim-Rarity-Guide.txt`. Six rarities: **Common** (grey), **Uncommon**
-(green), **Rare** (teal), **Epic** (blue), **Legendary** (purple), **Mythic** (gold), plus
+(green), **Rare** (blue), **Epic** (purple), **Legendary** (orange), **Mythic** (gold), plus
 **Unclassified** (slate) for gear no rule places. For an item, the first that applies:
 
-1. **Hand-picked**, by the base item's name: `Data/Magelight/EnhancedCharacterMenu/rarity.csv` (the
+1. **Hand-picked** through `Data/Magelight/EnhancedCharacterMenu/rarity.csv` (the
    artifacts as Mythic, Chillrend as Legendary). A custom name never changes rarity.
 2. **Daedric artifacts**: Mythic.
 3. **Material**, most specific first: steel plate Rare; daedric, dragonplate, dragonscale, dragonbone
    Legendary; glass, ebony Epic; silver, dwarven, elven, orcish (and scaled, falmer) Rare; imperial,
    steel, leather, Ancient Nord Uncommon; iron, hide, fur, studded (and wood, forsworn) Common.
-4. **The icon pack's tier** for the name, for clothing, jewellery and staves.
+4. **Named fallbacks** marked with `?` in `rarity.csv` apply only after material matching.
 5. Otherwise **Unclassified**.
 
-Spells and shouts keep their own scale. Enchantment never raises rarity. Grids sort Mythic to Common,
-then quality VI to unimproved, then by name.
+Spells and shouts keep their own scale. Enchantment never raises rarity. Grids put worn
+items first, then sort by rarity (highest first), improvement and name.
+
+For translated games, `forms.csv` maps the originating plugin and local form ID to a
+catalogue name for all 16 named exceptions. Unmapped items still use material keywords
+and names. Exact icon files take precedence. Reload both CSV files and the icon cache
+through **F7 → Enhanced Character Menu → Item pictures → Look for new pictures**.
 
 ## Item pictures: the icon pack
 
@@ -84,6 +89,10 @@ every item, its rarity and the picture it gets.
 * Open the inventory. The character screen shows by default.
 * **G** switches between the character screen and the item list (rebindable).
 * Hover a box for everything else that fits it; click one to equip it, right-click to take it off.
+* **Ammo** manages arrows and bolts. **Potions** and **Food** open consumable lists.
+  Click a stack or press **E** to use one. Poisons stay in Skyrim's inventory.
+* If the page fails to render or acquire input within five seconds, use the original
+  inventory. Press **G** to retry. Always install the matching DLL and page together.
 * **Mouse wheel** zooms the camera in and out (over the grid it scrolls).
 * **Tab** or **Esc** closes the inventory.
 * Settings are in FLICK's menu (F7 by default) under *Enhanced Character Menu*.
@@ -94,16 +103,34 @@ Requirements: Visual Studio 2022 (Desktop development with C++), CMake 3.21+,
 [vcpkg](https://github.com/microsoft/vcpkg) with `VCPKG_ROOT` set.
 
 ```
-git clone --recurse-submodules https://github.com/itspookus-cmd/enhanced_character_menu.git
-cd enhanced_character_menu
+git clone --recurse-submodules https://github.com/itspookus-cmd/enhanced_character_menu_gpt.git
+cd enhanced_character_menu_gpt
 cmake --preset vs2022
 cmake --build --preset vs2022
 ```
 
-Every push is also built on GitHub Actions; each run's artifact holds `SKSE/Plugins/` (the DLL)
+When enabled, the Windows build workflow packages `SKSE/Plugins/` (the DLL)
 and `Magelight/EnhancedCharacterMenu/` (the page), ready to install with a mod manager.
 
-Set `-DMOD_ROOT=<your MO2 mod folder>` to have each build copied there.
+Set `-DMOD_ROOT=<your MO2 mod folder>` to copy the DLL and matching page on local builds.
+
+## Checks
+
+Run these commands from the repository root in a Visual Studio developer prompt
+with Python 3 and Node 18+ installed. These tools are for development only.
+
+```
+python tests/catalog.py
+node tests/menu.cjs
+if not exist build mkdir build
+cl /std:c++20 /EHsc tests/policy.cpp /Fo:build/policy.obj /Fe:build/policy.exe
+build\policy.exe
+```
+
+The tests cover catalogue integrity, simulated page input and portable native logic.
+In Skyrim, verify the camera, toggling G, changing ammo, consuming a single item,
+and selecting two differently improved copies of the same base item. Check that a
+missing page leaves the inventory usable. See [the test checklist](docs/QA.md).
 
 ## Credits
 

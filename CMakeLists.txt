@@ -119,5 +119,6 @@ if(MOD_ROOT AND EXISTS "${MOD_ROOT}")
 		COMMAND ${CMAKE_COMMAND} -E make_directory "${MOD_ROOT}/SKSE/Plugins"
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:${PROJECT_NAME}> "${MOD_ROOT}/SKSE/Plugins/"
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_PDB_FILE:${PROJECT_NAME}> "${MOD_ROOT}/SKSE/Plugins/"
+		COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/magelight/EnhancedCharacterMenu" "${MOD_ROOT}/Magelight/EnhancedCharacterMenu"
 	)
 endif()

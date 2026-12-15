@@ -26,6 +26,7 @@ namespace ECM
 
 		// main thread
 		void Toggle();
+		void RestoreInventory();
 		void Zoom(int a_direction);
 		// the frame's work. a_menu may be null (looked up then); a_interval 0 measures it
 		void Update(RE::InventoryMenu* a_menu, float a_interval);

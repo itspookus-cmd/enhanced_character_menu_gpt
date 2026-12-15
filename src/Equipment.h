@@ -33,9 +33,9 @@ namespace ECM::Equipment
 		{ Slot::kPower,     "Power",      true,  0 },
 		{ Slot::kRightHand, "Right Hand", true,  1 },
 		{ Slot::kLeftHand,  "Left Hand",  true,  2 },
-		{ Slot::kAmmo, "Ammo",           true,  3 },
-		{ Slot::kPotions, "Potions",           true,  4 },
-		{ Slot::kFood, "Food",           true,  5 },
+		{ Slot::kAmmo,      "Ammo",       true,  3 },
+		{ Slot::kPotions,   "Potions",    true,  4 },
+		{ Slot::kFood,      "Food",       true,  5 },
 		{ Slot::kHead,      "Head",       false, 0 },
 		{ Slot::kChest,     "Chest",      false, 1 },
 		{ Slot::kHands,     "Hands",      false, 2 },
@@ -96,7 +96,7 @@ namespace ECM::Equipment
 
 	using Snapshot = std::array<SlotState, Settings::BOX_COUNT>;
 
-	// reads what the player has equipped each call, and everything they could equip every so often or when asked.
+	// refreshes on demand with a periodic fallback for changes made outside this page.
 	// main thread only
 	void Refresh();
 

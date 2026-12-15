@@ -1,4 +1,5 @@
 #include "Equipment.h"
+#include "MenuPolicy.h"
 #include <chrono>
 #include <unordered_map>
 
@@ -18,23 +19,25 @@ namespace ECM::Equipment
 		Clock::time_point g_nextScan{};
 
 		// Never dereference a saved address. Match it only against live inventory lists.
-		struct Copy {
-			RE::FormID form;
-			RE::FormID owner;
-			std::uint16_t uid;
-			std::int32_t token;
-		};
-		using Copies = std::unordered_map<RE::ExtraDataList*, Copy>;
+		Policy::Identity Identify(RE::TESForm* form, RE::ExtraDataList* list)
+		{
+			const auto* uid = list->GetByType<RE::ExtraUniqueID>();
+			const auto* health = list->GetByType<RE::ExtraHealth>();
+			const auto* effect = list->GetByType<RE::ExtraEnchantment>();
+			return { form->GetFormID(), uid ? uid->baseID : 0u,
+				static_cast<std::uint16_t>(uid ? uid->uniqueID : 0), uid != nullptr,
+				health ? health->health : 1.0f,
+				effect && effect->enchantment ? effect->enchantment->GetFormID() : 0u };
+		}
+
+		using Copies = std::unordered_map<RE::ExtraDataList*, Policy::Copy>;
 		Copies g_copies;
 		std::int32_t g_token = 0;
 
 		std::int32_t Existing(RE::TESForm* form, RE::ExtraDataList* list)
 		{
 			const auto found = g_copies.find(list);
-			if (found == g_copies.end() || found->second.form != form->GetFormID()) return -1;
-			const auto* uid = list->GetByType<RE::ExtraUniqueID>();
-			const auto& copy = found->second;
-			return copy.owner == (uid ? uid->baseID : 0u) && copy.uid == (uid ? uid->uniqueID : 0) ? copy.token : -1;
+			return found == g_copies.end() ? -1 : found->second.Match(Identify(form, list));
 		}
 
 		std::mutex                      g_snapshotLock;
@@ -149,13 +152,14 @@ namespace ECM::Equipment
 					continue;
 				}
 				const std::string icon = IconPack::PathFor(object);
+				const auto tier = std::to_underlying(ItemInfo::TierOf(object));
 
 				auto add = [&](const Candidate& a_base, bool a_wornRight, bool a_wornLeft) {
 					for (const Slot slot : targets) {
 						Candidate c = a_base;
 						switch (slot) {
 						case Slot::kAmmo: c.equipped = object == a_player->GetCurrentAmmo(); break;
-					case Slot::kRightHand: c.equipped = a_wornRight; break;
+						case Slot::kRightHand: c.equipped = a_wornRight; break;
 						case Slot::kLeftHand:  c.equipped = a_wornLeft || (a_wornRight && !object->Is(RE::FormType::Weapon)); break;
 						default:               c.equipped = a_wornRight || a_wornLeft; break;
 						}
@@ -179,12 +183,10 @@ namespace ECM::Equipment
 								if (g_token == INT32_MAX) g_token = 0;
 								token = ++g_token;
 							}
-							const auto* uid = xList->GetByType<RE::ExtraUniqueID>();
-							live.emplace(xList, Copy{ c.formID, uid ? uid->baseID : 0u,
-								static_cast<std::uint16_t>(uid ? uid->uniqueID : 0), token });
+							live.emplace(xList, Policy::Copy{ Identify(object, xList), token });
 							c.listIndex = token;
 							c.icon      = icon;
-							c.tier      = std::to_underlying(ItemInfo::TierOf(object, xList));
+							c.tier      = tier;
 							c.quality   = static_cast<std::uint8_t>(ItemInfo::QualityOf(object, xList));
 							c.enchanted = ItemInfo::IsEnchanted(object, xList);
 							c.favorite  = xList->HasType<RE::ExtraHotkey>();
@@ -202,7 +204,7 @@ namespace ECM::Equipment
 					c.count  = count - listed;
 					c.name   = BaseName(object);
 					c.icon   = icon;
-					c.tier      = std::to_underlying(ItemInfo::TierOf(object));
+					c.tier      = tier;
 					c.enchanted = ItemInfo::IsEnchanted(object, nullptr);
 					add(c, false, false);
 				}
@@ -299,9 +301,6 @@ namespace ECM::Equipment
 				std::ranges::stable_sort(list, [](const Candidate& a, const Candidate& b) {
 					if (a.equipped != b.equipped) {
 						return a.equipped;
-					}
-					if (a.kind != b.kind) {
-						return a.kind < b.kind;
 					}
 					const int rankA = ItemInfo::TierRank(static_cast<ItemInfo::Tier>(a.tier));
 					const int rankB = ItemInfo::TierRank(static_cast<ItemInfo::Tier>(b.tier));

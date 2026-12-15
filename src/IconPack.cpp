@@ -315,6 +315,12 @@ namespace ECM::IconPack
 				write(armor);
 			}
 		}
+		for (auto* ammo : dh->GetFormArray<RE::TESAmmo>()) {
+			if (ammo && ammo->GetPlayable()) write(ammo);
+		}
+		for (auto* item : dh->GetFormArray<RE::AlchemyItem>()) {
+			if (item && !item->IsPoison()) write(item);
+		}
 		for (auto* light : dh->GetFormArray<RE::TESObjectLIGH>()) {
 			if (light && light->CanBeCarried()) {
 				write(light);

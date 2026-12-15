@@ -259,6 +259,7 @@
 				glyph: GLYPHS[box.label] || "",
 				unavailable: !box.available,
 				favorite: item && item.favorite,
+				count: box.label === "Ammo" ? box.count : 1,
 			});
 			if (openBox === i) t.tile.classList.add("open");
 
@@ -666,7 +667,6 @@
 
 	window.addEventListener("keydown", (ev) => {
 		if (ev.repeat) return;
-		if (ev.repeat) return;
 		const key = ev.key.toLowerCase();
 		if (key === "tab") {
 			ev.preventDefault();
@@ -728,15 +728,12 @@
 
 	let acknowledged = null;
 	function onState(text) {
-		try {
-			state = JSON.parse(text);
-		} catch (e) {
-			console.error("ecm_state isn't JSON", e);
-			return;
-		}
+		state = JSON.parse(text);
 		if (acknowledged !== state.session) {
 			pinned = false;
 			hovered = null;
+			overBox = -1;
+			clearTimeout(closeTimer);
 			if (tiles.length) closeGrid();
 			hideCard();
 		}
@@ -784,7 +781,14 @@
 	}
 
 	if (ML) {
-		ML.on("ecm_state", onState);
+		ML.on("ecm_state", (text) => {
+			try {
+				onState(text);
+			} catch (error) {
+				if (state) send("failed " + state.session);
+				console.error("Inventory render failed", error);
+			}
+		});
 		ML.on("ecm_card", onCard);
 		send("ready");
 		requestAnimationFrame(frame);

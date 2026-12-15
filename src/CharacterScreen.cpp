@@ -74,7 +74,6 @@ namespace ECM
 		static std::once_flag icons;
 		std::call_once(icons, IconPack::Rescan);
 		Equipment::RequestScan();
-		Equipment::Refresh();
 		rescanFrames = 0;
 		lastUpdate   = {};
 
@@ -97,6 +96,22 @@ namespace ECM
 			Settings::Save();
 		}
 		logger::info("Inventory closed, everything handed back");
+	}
+
+	void CharacterScreen::RestoreInventory()
+	{
+		// Render failure can stop both page frames and AdvanceMovie. Restore immediately.
+		if (!inventoryOpen.load()) return;
+		showing = false;
+		Page::Close();
+		if (auto* ui = RE::UI::GetSingleton()) {
+			if (const auto menu = ui->GetMenu<RE::InventoryMenu>()) {
+				if (listHidden) SetListHidden(menu.get(), false);
+				if (barHidden) SetBottomBarHidden(menu.get(), false);
+			}
+		}
+		SetItemDisplayHidden(false);
+		CameraOverride::GetSingleton()->Reset();
 	}
 
 	void CharacterScreen::Toggle()
@@ -172,7 +187,6 @@ namespace ECM
 		}
 
 		CameraOverride::GetSingleton()->Tick(active && Settings::values.centreCamera, a_interval);
-
 	}
 
 	void CharacterScreen::SetListHidden(RE::InventoryMenu* a_menu, bool a_hidden)

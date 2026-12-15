@@ -1,4 +1,5 @@
 #include "ItemInfo.h"
+#include "MenuPolicy.h"
 
 #include "IconPack.h"
 #include "Equipment.h"
@@ -481,14 +482,7 @@ namespace ECM::ItemInfo
 		if (!extra) {
 			return 0;
 		}
-		int        quality    = 0;
-		const auto thresholds = QualityThresholds();
-		for (int i = 0; i < MAX_QUALITY; ++i) {
-			if (extra->health >= thresholds[static_cast<std::size_t>(i)] - 0.001f) {
-				quality = i + 1;
-			}
-		}
-		return quality;
+		return Policy::Quality(extra->health, QualityThresholds());
 	}
 
 	const char* QualityName(int a_quality)
